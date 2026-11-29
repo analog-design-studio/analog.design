@@ -37,7 +37,9 @@
 
      Each app's header has its logo on the left and a small menu on the
      right: Support, Privacy, Terms, then the App Store button, or
-     "coming soon" for an app that is not in the App Store yet.
+     "coming soon" for an app that is not in the App Store yet. No logo is
+     there when its section arrives: each one starts large in the middle
+     of the section and shrinks into the corner as you scroll.
 
      Capitals follow each brand: roam is all lowercase, WAY and LODGE are
      all capitals, Hew and Summed are written normally. For roam, WAY and
@@ -95,8 +97,9 @@
   .visual { height: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
   .phone { height: calc(var(--avail) * 0.96); width: auto; }
 
-  /* Three pieces travel between two places: golfa's golfer and roam's sphere shrink into their logos, and
-     LODGE's white antlers start out lying over the buck's own. Each says what it lines up with:
+  /* Every section's logo arrives from the middle of the section: golfa's golfer, roam's sphere, WAY's wheel,
+     Hew's name, LODGE's antlers and Summed's S. each start large and shrink into the top left corner, which
+     is drawn without them until they get there. Each says what it lines up with:
        data-joins=".roam .mark img"    the picture it joins
        data-spot="0.37 0.42 0.67"      where on that picture: centre across, centre down, and height, as shares of it
      The script measures the trip and hands the piece --dx, --dy (how far) and --k (how much smaller or larger).
@@ -184,14 +187,26 @@
   .way .solo .words h2 { font-family: "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 900; letter-spacing: -0.03em; line-height: 0.95; }
   .way .words p { font-family: var(--mono); font-size: clamp(12px, 0.35vw + 10px, 17px); letter-spacing: 0.06em; line-height: 1.7; max-width: 46em; }
   .way canvas { opacity: 0.08; }                      /* how faded the turning wheels are */
-  .way .mark img { height: clamp(48px, 5.4vw, 76px); }
+  .way .mark { display: block; width: clamp(48px, 5.4vw, 76px); height: clamp(48px, 5.4vw, 76px); }      /* empty until the wheel arrives */
   .way .store { border-radius: 0; padding: 15px 18px; font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
   .way .store:hover { background: var(--pop); opacity: 1; }
   .caps { font-family: "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -0.03em; line-height: 0.92; }
   .caps b { color: var(--pop); font-weight: inherit; }
   .way .hero h2 { font-size: clamp(50px, 9.4vw, 168px); margin-bottom: 0.1em; }
   .way .hero .version { font-size: clamp(22px, 3vw, 54px); margin-bottom: 0.5em; }
-  .wheel { height: calc(var(--avail) * 0.92); width: auto; max-width: 100%; opacity: var(--on); transform: rotate(calc(var(--s) * 150deg)); }
+  /* the big wheel turns as you scroll, then rolls up into the top left corner and stays there as the logo.
+     --roll: when it sets off for the corner, in screens scrolled. It turns 150 degrees a screen until then,
+     and finishes the turn on the way, so it lands the right way up. */
+  .way { --roll: 0.6; }
+  .wheel {
+    height: calc(var(--avail) * 0.92); width: auto; max-width: 100%;
+    visibility: visible;                                            /* it stays after the words beside it have gone */
+    --go: clamp(0, calc((var(--s, 0) - var(--roll)) / 0.7), 1);
+    --away: calc(var(--go) * var(--go) * (3 - 2 * var(--go)));      /* 0: in its own place. 1: in the corner. */
+    opacity: var(--in);
+    transform: translate3d(calc(var(--dx, 0px) * var(--away)), calc(var(--dy, 0px) * var(--away)), 0) scale(calc(1 + (var(--k, 1) - 1) * var(--away)))
+      rotate(calc(min(var(--s, 0), var(--roll)) * 150deg + var(--away) * (360deg - var(--roll) * 150deg)));
+  }
   /* the filmstrip: ten phones in a row, drawn across the screen as you scroll.
      Its window fades the phones in at the right and out at the left, clear of the floating letters. */
   .window {
@@ -215,8 +230,22 @@
   /* Hew is capitalised normally */
   .hew { --bg: #FF5412; --ink: #12130D; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
   .hew .eyebrow, .summed .eyebrow { text-transform: none; letter-spacing: 0.02em; font-size: 13px; }
-  .hew .mark, .say { font-weight: 700; line-height: 0.92; letter-spacing: -0.041em; }
-  .hew .mark { font-size: clamp(46px, 6.3vw, 98px); }
+  .hew .mark, .say, .hello { font-weight: 700; line-height: 0.92; letter-spacing: -0.041em; }
+  .hew .mark { font-size: clamp(46px, 6.3vw, 98px); color: transparent; }     /* it keeps its place and its link; the name you see there is the one that travels up from the opening */
+  /* Hew's opening: "Hi, I'm" and, large, "Hew". As you scroll the name shrinks into the top left corner,
+     which is empty until it gets there. --hi: when it sets off, in screens scrolled. */
+  .hew { --hi: 0.35; }
+  .hello { position: absolute; z-index: 0; left: 0; bottom: 3vh; pointer-events: none; }      /* under the phones: on its way up the name passes behind them */
+  .hi { font-size: clamp(34px, 5vw, 84px); margin-bottom: 0.3em; opacity: var(--on); }
+  .me {
+    width: max-content; font-size: min(clamp(96px, 17vw, 280px), 30vh);
+    --go: clamp(0, calc((var(--s, 0) - var(--hi)) / 0.75), 1);
+    --away: calc(var(--go) * var(--go) * (3 - 2 * var(--go)));      /* 0: in the opening. 1: in the corner. */
+    --lead: calc(1 - (1 - var(--away)) * (1 - var(--away)));        /* it shrinks first, staying against the left edge… */
+    --lag: calc(var(--away) * var(--away) * var(--away));           /* …and rises second, which takes it up past the hanging phone, not through it */
+    opacity: var(--in);
+    transform: translate3d(calc(var(--dx, 0px) * var(--lead)), calc(var(--dy, 0px) * var(--lag)), 0) scale(calc(1 + (var(--k, 1) - 1) * var(--lead)));
+  }
   /* the phones peek in from an edge: the left side, the top, or up from behind the footer */
   .peek { position: absolute; z-index: 1; --ph: min(78vh, 62vw); --pw: calc(var(--ph) * 0.4797); --show: 0.56; }
   .peek img { width: var(--pw); height: var(--ph); }
@@ -247,38 +276,53 @@
   /* LODGE speaks in capitals, always */
   .lodge { text-transform: uppercase; --bg: #110903; --ink: #F2EEE4; --hero: #FF6700; --leather: #A4723F; font-family: -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif; }
   .lodge .mark { --h: clamp(48px, 5.4vw, 80px); display: flex; align-items: center; gap: calc(var(--h) * 0.286); }
-  .lodge .mark img { height: var(--h); }
-  .lodge .mark span, .lodge .words h2 { font-family: -apple-system, system-ui, "Helvetica Neue", "Arial Narrow", sans-serif; font-stretch: condensed; font-weight: 800; }
-  .lodge .mark span { font-size: calc(var(--h) * 0.714); line-height: 1; letter-spacing: 0.1em; }
+  /* the logo: a place for the antlers (.rack), empty until they arrive, and the word, which sits hard left
+     until they are nearly there and then slides right to make room (--meet: 0 before, 1 once they have met) */
+  .lodge .mark .rack { flex: none; width: calc(var(--h) * 0.9288); height: var(--h); }
+  .lodge .mark .word, .lodge .words h2 { font-family: -apple-system, system-ui, "Helvetica Neue", "Arial Narrow", sans-serif; font-stretch: condensed; font-weight: 800; }
+  .lodge .mark .word {
+    font-size: calc(var(--h) * 0.714); line-height: 1; letter-spacing: 0.1em;
+    --near: clamp(0, calc((var(--s, 0) - var(--part) - 0.4) / 0.35), 1);
+    --meet: calc(var(--near) * var(--near) * (3 - 2 * var(--near)));
+    transform: translate3d(calc((1 - var(--meet)) * var(--h) * -1.2148), 0, 0);      /* 1.2148: the antlers' width and the gap after them, in logo heights */
+  }
   .lodge .words h2 { text-transform: uppercase; letter-spacing: 0; color: var(--hero); font-size: clamp(32px, 4.6vw, 82px); line-height: 0.98; }
   .lodge .solo .words { max-width: 46em; }
   .lodge .words p { font-size: clamp(14px, 0.6vw + 10px, 22px); letter-spacing: 0.04em; line-height: 1.5; }
   .lodge .slot { color: var(--leather); opacity: var(--on); }
   /* LODGE's opening. A buck looks straight at you. His antlers turn LODGE white, he sinks back into the
-     dark, and the antlers grow and move aside to make room for the words.
-     The three moments, in screens scrolled since the section took over: */
+     dark, and the antlers shrink up into the logo at the top left, where the word LODGE slides over to
+     make room for them. The two moments, in screens scrolled since the section took over: */
   .lodge {
     --turn: 0.45;       /* the antlers start to turn white, as the buck starts to sink back */
-    --part: 1.2;        /* they start to grow and move to their place beside the words */
-    --done: 2.75;       /* they leave, with the words */
+    --part: 1.1;        /* they set off for the logo */
+  }
+  /* .deer is the buck's picture frame (4 wide by 5 tall); the buck and the white antlers both sit in it.
+     --ax, --ay, --ah say where his antlers are in the picture: centre across, centre down, and height, as
+     shares of it. Change them if the picture changes. */
+  .deer {
+    --ax: 0.5; --ay: 0.32; --ah: 0.493;
+    --tall: min(var(--avail) + var(--headroom) * 0.7, (100vw - var(--gutter) - var(--side)) * 1.25);
+    position: absolute; top: calc(var(--headroom) * 0.3); bottom: 0; left: 0; right: 0; margin: auto;      /* his antlers reach up between the logo and the menu */
+    height: var(--tall); width: calc(var(--tall) * 0.8); pointer-events: none;
   }
   .buck {
-    position: absolute; top: calc(var(--headroom) * 0.3); bottom: 0; left: 0; right: 0; margin: auto;      /* his antlers reach up between the logo and the menu */
-    height: min(var(--avail) + var(--headroom) * 0.7, (100vw - var(--gutter) - var(--side)) * 1.25); width: auto; aspect-ratio: 4 / 5;
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
     opacity: var(--on);
     transform: translate3d(0, calc(var(--out) * 3vh * var(--m)), 0) scale(calc(1 - var(--out) * 0.3));      /* --out: he backs away */
     filter: blur(calc(var(--out) * 10px));
   }
-  /* the white antlers start out lying over the buck's own, and the numbers above bring them home */
+  /* the white antlers lie over the buck's own, fade in there, then travel to the logo */
   .horns {
-    width: 100%; height: calc(var(--avail) * 0.84); object-fit: contain;
-    visibility: visible;                                            /* on screen before the words beside them are */
+    position: absolute; height: calc(var(--ah) * 100%); width: auto; aspect-ratio: 626 / 674;
+    top: calc((var(--ay) - var(--ah) / 2) * 100%); left: calc((var(--ax) - var(--ah) * 0.5805) * 100%);      /* 0.5805: half the antlers' width, for a frame this shape */
     --white: clamp(0, calc((var(--s, 0) - var(--turn)) / 0.45), 1);
     --go: clamp(0, calc((var(--s, 0) - var(--part)) / 0.75), 1);
-    --away: calc(1 - var(--go) * var(--go) * (3 - 2 * var(--go)));  /* 1: over the buck's antlers. 0: in their own place. */
-    --gone: clamp(0, calc((var(--s, 0) - var(--done)) / 0.25), 1);
-    opacity: calc(var(--white) * (1 - var(--gone)));
-    transform: translate3d(calc(var(--dx, 0px) * var(--away)), calc(var(--dy, 0px) * var(--away)), 0) scale(calc(1 + (var(--k, 1) - 1) * var(--away)));
+    --away: calc(var(--go) * var(--go) * (3 - 2 * var(--go)));      /* 0: over the buck's antlers. 1: in the logo. */
+    --lead: calc(1 - (1 - var(--away)) * (1 - var(--away)));        /* they shrink and move across first… */
+    --lag: calc(var(--away) * var(--away));                         /* …and rise second, so they come up into the logo from below, beside the word, not across it */
+    opacity: var(--white);
+    transform: translate3d(calc(var(--dx, 0px) * var(--lead)), calc(var(--dy, 0px) * var(--lag)), 0) scale(calc(1 + (var(--k, 1) - 1) * var(--lead)));
   }
 
   /* =============================== Summed =============================== */
@@ -393,7 +437,7 @@
     .roam .cta, .way .cta, .hew .cta, .lodge .cta { display: contents; }
     .roam .links, .lodge .links { gap: 10px; }
     .lodge .links a { font-size: 11px; }
-    .way .mark img { height: 40px; }
+    .way .mark { width: 40px; height: 40px; }
     .links { gap: 12px; }
     .links a { font-size: 12px; }
     .store { padding: 11px 14px; font-size: 13px; }
@@ -403,6 +447,9 @@
     .summed .links a { font-size: 11px; }
     .soon { padding: 9px 13px; font-size: 10px; }
     .hew .mark { font-size: 40px; }
+    .hello { bottom: 1vh; }
+    .hi { font-size: calc(var(--say) * 0.7); }
+    .me { font-size: calc(var(--say) * 2.3); }
     .duo, .duo.flip { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 2vh; align-items: start; }
     .duo.flip .words { order: 0; }
     /* a picture sits in the middle of the room the words leave; if it is taller than that room it starts
@@ -414,8 +461,6 @@
     .lodge .mark { --h: 26px; }
     .slots { height: calc(var(--avail) * 0.6); }
     .golfer, .wheel { height: calc(var(--avail) * 0.46); }
-    .horns { height: 100%; max-height: calc(var(--avail) * 0.5); }        /* whatever room the words leave */
-    .lodge .words h2 { font-size: clamp(24px, 7.2vw, 30px); }             /* a little smaller, so the antlers keep some of that room */
     .solo { align-items: flex-start; padding-top: 4vh; }
     .way .solo .words h2 { font-size: clamp(22px, 6.6vw, 30px); }
     .summed .solo .words h2 { font-size: clamp(24px, 7vw, 34px); }
@@ -459,8 +504,15 @@
   .no-js .strip { flex-wrap: wrap; }
   .no-js .window { position: static; -webkit-mask-image: none; mask-image: none; }
   .no-js .grid { position: static; visibility: visible; min-height: 80vh; }
-  .no-js .buck { position: static; display: block; height: 60vh; margin: 8vh auto 0; transform: none; filter: none; }
-  .no-js .horns { opacity: 1; transform: none; height: 40vh; }
+  .no-js .deer { position: relative; height: 60vh; width: 48vh; margin: 8vh auto 0; }
+  .no-js .buck { transform: none; filter: none; }
+  .no-js .horns { display: none; }
+  .no-js .wheel, .no-js .me { transform: none; }
+  .no-js .way .mark { background: url(/way/mark.svg) center / contain no-repeat; }
+  .no-js .hew .mark { color: inherit; }
+  .no-js .hello { position: static; margin-top: 8vh; }
+  .no-js .lodge .mark .rack { background: url(/LODGE/horns-white.png) center / contain no-repeat; }
+  .no-js .lodge .mark .word { transform: none; }
   .no-js .golfer { transform: none; }
   .no-js .summed .mark { background: url(/Summed/icon.png) center / contain no-repeat; }
   .no-js .orb { display: block; margin: 8vh auto 0; }
@@ -566,12 +618,13 @@
 
 
 <!-- ================================ WAY ================================ -->
-<section class="app way" id="way" data-ink="#0D0D0D" style="--len: 5.4">
+<section class="app way" id="way" data-ink="#0D0D0D" style="--len: 5.6">
   <div class="stage">
     <canvas id="wheels" aria-hidden="true"></canvas>
     <div class="safe">
       <header class="head" data-at="-0.45 99" data-fade="0.3">
-        <a class="mark" href="/way/"><img src="/way/mark.svg" alt="WAY"></a>
+        <!-- empty at first: the wheel arrives from the middle of the section as you scroll -->
+        <a class="mark" href="/way/" aria-label="WAY"></a>
 <nav class="cta" aria-label="WAY">
           <span class="links"><a href="/way/#support">Support</a><a href="/way/#privacy">Privacy</a><a href="/way/#terms">Terms</a></span>
           <a class="store" href="https://apps.apple.com/us/app/way-color-your-way/id6833586010">Download from the App Store</a>
@@ -579,16 +632,16 @@
       </header>
 
       <!-- roam and WAY have see-through footers, so their opening pieces wait until the section has all but
-           arrived (data-at starts at 0, with a short fade): that way nothing shows through the footer on the way up -->
-      <div class="beat duo hero" data-at="0 0.8" data-fade="0.14 0.25">
+           arrived (data-at starts at about 0, with a short fade): that way nothing shows through the footer on the way up -->
+      <div class="beat duo hero" data-at="0.05 0.6" data-fade="0.1 0.25">
         <div class="words">
           <p class="caps version"><b>V</b>1.1</p>
           <h2 class="caps">Color<br>your<br>w<b>a</b>y</h2>
         </div>
-        <div class="visual"><img class="wheel" src="/way/mark.svg" alt=""></div>
+        <div class="visual"><img class="wheel" src="/way/mark.svg" alt="" data-joins=".way .mark" data-spot="0.5 0.5 1"></div>
       </div>
 
-      <div class="beat solo" data-at="1.3 1.8" data-fade="0.25">
+      <div class="beat solo" data-at="1.5 2.0" data-fade="0.25">
         <div class="words">
           <p class="eyebrow">WAY for iPhone · iOS 17 and later</p>
           <h2>WAY allows you to capture, save, organize, and share colors and palettes.</h2>
@@ -597,7 +650,7 @@
       </div>
 
       <!-- the filmstrip: to add or remove a phone, add or remove a <div class="frame"> and change the 9 in .strip's transform to one less than the number of frames -->
-      <div class="window"><div class="strip" data-at="2.05 5.3" data-fade="0.01">
+      <div class="window"><div class="strip" data-at="2.25 5.5" data-fade="0.01">
         <div class="frame"><h3 class="caps">Color<br>your<br>w<b>a</b>y</h3><img src="/way/phones/color-your-way.webp" alt="WAY's opening screen"></div>
         <div class="frame"><h3 class="caps">Capt<b>u</b>re any<br>color in<br>the wild</h3><img src="/way/phones/capture.webp" alt="WAY reading a color from the camera"></div>
         <div class="frame"><h3 class="caps"><b>Z</b>oom into<br>subtle<br>detail</h3><img src="/way/phones/zoom.webp" alt="WAY zoomed in on part of a picture"></div>
@@ -615,17 +668,17 @@
 
 
 <!-- ================================ Hew ================================ -->
-<section class="app hew" id="hew" data-ink="#12130D" data-band style="--len: 6.2">
+<section class="app hew" id="hew" data-ink="#12130D" data-band style="--len: 6.65">
   <div class="stage">
-    <div class="peek from-top" data-at="-0.2 0.7" data-fade="0.35 0.25"><img src="/hew/phones/intuitive-native-design.webp" alt="Hew on an iPhone, hanging upside down from the top of the screen"></div>
+    <div class="peek from-top" data-at="-0.2 1.2" data-fade="0.35 0.25"><img src="/hew/phones/intuitive-native-design.webp" alt="Hew on an iPhone, hanging upside down from the top of the screen"></div>
 
-    <div class="peek from-left" data-at="2.1 2.3" data-fade="0.2"><img src="/hew/phones/set-goals.webp" alt="Hew's list of goals"></div>
-    <div class="peek from-bottom" data-at="2.7 2.9" data-fade="0.2"><img src="/hew/phones/attach-habits-and-tasks.webp" alt="Habits and tasks attached to goals in Hew"></div>
-    <div class="peek from-top" data-at="3.3 3.5" data-fade="0.2"><img src="/hew/phones/monitor-progress.webp" alt="Hew's insights screen"></div>
-    <div class="peek from-left" data-at="3.9 4.1" data-fade="0.2"><img src="/hew/phones/swipe-action.webp" alt="Swiping a goal in Hew to edit or delete it"></div>
-    <div class="peek from-bottom" data-at="4.5 4.7" data-fade="0.2"><img src="/hew/phones/calendar-view.webp" alt="Hew's calendar"></div>
-    <div class="peek from-top" data-at="5.1 5.3" data-fade="0.2"><img src="/hew/phones/organize-by-color.webp" alt="Choosing a color family for a goal in Hew"></div>
-    <div class="peek from-left" data-at="5.7 9" data-fade="0.2"><img src="/hew/phones/intuitive-native-design.webp" alt="Hew's Today list"></div>
+    <div class="peek from-left" data-at="2.55 2.75" data-fade="0.2"><img src="/hew/phones/set-goals.webp" alt="Hew's list of goals"></div>
+    <div class="peek from-bottom" data-at="3.15 3.35" data-fade="0.2"><img src="/hew/phones/attach-habits-and-tasks.webp" alt="Habits and tasks attached to goals in Hew"></div>
+    <div class="peek from-top" data-at="3.75 3.95" data-fade="0.2"><img src="/hew/phones/monitor-progress.webp" alt="Hew's insights screen"></div>
+    <div class="peek from-left" data-at="4.35 4.55" data-fade="0.2"><img src="/hew/phones/swipe-action.webp" alt="Swiping a goal in Hew to edit or delete it"></div>
+    <div class="peek from-bottom" data-at="4.95 5.15" data-fade="0.2"><img src="/hew/phones/calendar-view.webp" alt="Hew's calendar"></div>
+    <div class="peek from-top" data-at="5.55 5.75" data-fade="0.2"><img src="/hew/phones/organize-by-color.webp" alt="Choosing a color family for a goal in Hew"></div>
+    <div class="peek from-left" data-at="6.15 9" data-fade="0.2"><img src="/hew/phones/intuitive-native-design.webp" alt="Hew's Today list"></div>
 
     <div class="safe">
       <header class="head" data-at="-0.45 99" data-fade="0.3">
@@ -636,9 +689,15 @@
         </nav>
       </header>
 
-      <p class="say tagline-stack" data-at="-0.2 0.7" data-fade="0.35 0.25">Goals<br>Habits<br>Tasks<br>Period</p>
+      <!-- The opening: "Hi, I'm" and, large, "Hew". As you scroll, the name shrinks into the top left corner. -->
+      <div class="hello">
+        <p class="hi" data-at="-0.2 0.35" data-fade="0.35 0.25">Hi, I’m</p>
+        <p class="me" data-at="-0.2 99" data-fade="0.35" data-joins=".hew .mark" data-spot="0.5 0.5 1">Hew</p>
+      </div>
 
-      <div class="beat solo" data-at="1.2 1.65" data-fade="0.25">
+      <p class="say tagline-stack" data-at="0.85 1.2" data-fade="0.25">Goals<br>Habits<br>Tasks<br>Period</p>
+
+      <div class="beat solo" data-at="1.65 2.1" data-fade="0.25">
         <div class="words">
           <p class="eyebrow">Hew for iPhone · iOS 17 and later</p>
           <h2>Hew puts goals, habits and tasks all in one place.</h2>
@@ -646,43 +705,46 @@
         </div>
       </div>
 
-      <p class="say for-left" data-at="2.1 2.3" data-fade="0.2">Set<br>Goals</p>
-      <p class="say for-bottom" data-at="2.7 2.9" data-fade="0.2">Attach<br>Habits<br>&amp; Tasks</p>
-      <p class="say for-top" data-at="3.3 3.5" data-fade="0.2">Monitor<br>Progress</p>
-      <p class="say for-left" data-at="3.9 4.1" data-fade="0.2">Swipe<br>Action</p>
-      <p class="say for-bottom" data-at="4.5 4.7" data-fade="0.2">365 Day<br>Calendar<br>View</p>
-      <p class="say for-top" data-at="5.1 5.3" data-fade="0.2">Organize<br>by Color</p>
-      <p class="say for-left" data-at="5.7 9" data-fade="0.2">Intuitive<br>Native<br>Design</p>
+      <p class="say for-left" data-at="2.55 2.75" data-fade="0.2">Set<br>Goals</p>
+      <p class="say for-bottom" data-at="3.15 3.35" data-fade="0.2">Attach<br>Habits<br>&amp; Tasks</p>
+      <p class="say for-top" data-at="3.75 3.95" data-fade="0.2">Monitor<br>Progress</p>
+      <p class="say for-left" data-at="4.35 4.55" data-fade="0.2">Swipe<br>Action</p>
+      <p class="say for-bottom" data-at="4.95 5.15" data-fade="0.2">365 Day<br>Calendar<br>View</p>
+      <p class="say for-top" data-at="5.55 5.75" data-fade="0.2">Organize<br>by Color</p>
+      <p class="say for-left" data-at="6.15 9" data-fade="0.2">Intuitive<br>Native<br>Design</p>
     </div>
   </div>
 </section>
 
 
 <!-- =============================== LODGE =============================== -->
-<section class="app lodge" id="lodge" data-ink="#F2EEE4" data-band style="--len: 5">
+<section class="app lodge" id="lodge" data-ink="#F2EEE4" data-band style="--len: 5.2">
   <div class="stage"><div class="safe">
     <header class="head" data-at="-0.45 99" data-fade="0.3">
-      <a class="mark" href="/LODGE/"><img src="/LODGE/horns-white.png" alt=""><span>LODGE</span></a>
+      <!-- the antlers' place is empty at first: they arrive from the buck as you scroll -->
+      <a class="mark" href="/LODGE/"><span class="rack"></span><span class="word">LODGE</span></a>
 <nav class="cta" aria-label="LODGE">
           <span class="links"><a href="/LODGE/#support">Support</a><a href="/LODGE/#privacy">Privacy</a><a href="/LODGE/#terms">Terms</a></span>
           <span class="soon">Coming soon</span>
         </nav>
     </header>
 
-    <!-- The buck, cut out of his photograph (upright, 4 wide by 5 tall, on nothing). The white antlers in the
-         beat below start out lying over his own: their data-spot says where his antlers are in this picture.
-         To use another picture, save it over /LODGE/buck.webp and change that data-spot to suit. -->
-    <img class="buck" src="/LODGE/buck.webp" alt="A buck, head on, looking straight at you" data-at="-0.45 0.45" data-fade="0.3 0.8">
+    <!-- The buck, cut out of his photograph (upright, 4 wide by 5 tall, on nothing), and the white antlers
+         that lie over his own, then travel up into the logo. To use another picture, save it over
+         /LODGE/buck.webp and set --ax, --ay and --ah in .deer (in the styles) to where its antlers are. -->
+    <div class="deer">
+      <img class="buck" src="/LODGE/buck.webp" alt="A buck, head on, looking straight at you" data-at="-0.45 0.45" data-fade="0.3 0.8">
+      <img class="horns" src="/LODGE/horns-white.png" alt="" data-joins=".lodge .mark .rack" data-spot="0.5 0.5 1">
+    </div>
 
-    <div class="beat duo" data-at="1.75 2.75" data-fade="0.35 0.25">
+    <div class="beat solo" data-at="2.0 2.9" data-fade="0.35 0.25">
       <div class="words">
         <p class="eyebrow">LODGE for iPhone · iOS 17 and later</p>
         <h2>LODGE is a private logbook for fishing, hunting, foraging and trapping.</h2>
       </div>
-      <div class="visual"><img class="horns" src="/LODGE/horns-white.png" alt="" data-joins=".buck" data-spot="0.5 0.32 0.493"></div>
     </div>
 
-    <div class="beat duo" data-at="3.25 3.85" data-fade="0.25">
+    <div class="beat duo" data-at="3.4 4.0" data-fade="0.25">
       <div class="words">
         <p>Log each session: where you went, what you took, the gear you used and the story. Keep your spots on a private map, plan trips with your crew, track what rides in the truck, and ask your own logbook questions in plain words. No account. Your logbook is stored only on your iPhone.</p>
       </div>
@@ -691,7 +753,7 @@
       <div class="visual"><div class="slots"><div class="slot"></div><div class="slot"></div></div></div>
     </div>
 
-    <div class="beat solo" data-at="4.3 9" data-fade="0.25">
+    <div class="beat solo" data-at="4.5 9" data-fade="0.25">
       <div class="words">
         <h2>LODGE is a logbook, not a rulebook.</h2>
         <p>It doesn't know the law, the seasons, the limits, the weather or the water where you are, and it can't tell you what is safe to eat. Those are always yours to check.</p>
@@ -1320,12 +1382,12 @@
   }
 
   /* ------------------------------------------------------------------
-     5. Pieces that travel between two places: golfa's golfer and roam's
-        sphere, which shrink into their logos, and LODGE's white antlers,
-        which start out lying over the buck's own. Each names the picture
-        it joins (data-joins) and the spot on it (data-spot). This works
-        out how far that spot is from the piece's own place, and how much
-        smaller or larger; the piece's styles do the travelling.
+     5. Pieces that travel between two places: each section's logo starts
+        large in the middle of the section and shrinks into the top left
+        corner. Each names what it joins there (data-joins) and the spot
+        on it (data-spot). This works out how far that spot is from the
+        piece's own place, and how much smaller it is; the piece's styles
+        do the travelling.
      ------------------------------------------------------------------ */
   var movers = [].map.call(document.querySelectorAll('[data-joins]'), function (el) {
     return { el: el, to: document.querySelector(el.dataset.joins), spot: el.dataset.spot.split(' ').map(Number) };   // spot: centre across, centre down, height

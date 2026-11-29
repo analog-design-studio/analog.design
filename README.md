@@ -33,7 +33,7 @@ roam/
   support/index.html    redirect → /roam/#support
 way/
   index.html            product page: description → #support → #privacy → #terms
-  mark.svg              the colour-wheel mark: top of the WAY page, its home page section, and the footer
+  mark.svg              the colour-wheel mark: top of the WAY page, the footer, and the wheel that rolls into the corner of WAY's home page section
   mark-offwhite.svg     the same mark in off-white, for dark backgrounds (not used yet)
   pattern.svg           the wheels in offset rows, tiled behind the whole WAY page
   phones/               ten iPhone pictures for the home page
@@ -47,7 +47,7 @@ hew/
 LODGE/
   index.html            product page: description → #support → #privacy → #terms
   icon.png              the app icon (antlers on brown), used as the LODGE page's tab icon
-  horns-white.png       the antlers alone in white, on the LODGE page and its home page section
+  horns-white.png       the antlers alone in white: on the LODGE page, and lifting off the buck into the logo in LODGE's home page section
   horns.png             the antlers alone, the shape of LODGE's logo in the home page footer
   buck.webp             the buck that opens LODGE's section on the home page, cut out of his photograph
 Summed/
@@ -136,27 +136,35 @@ styles; the short version:
 - **Capitals.** roam is all lowercase; WAY and LODGE are all capitals; Hew and
   Summed are written normally. For roam, WAY and LODGE the styles enforce it,
   so text typed either way shows correctly.
-- **Pieces that travel.** Four things move between two places as you scroll.
-  golfa's golfer starts large beside the words and shrinks into the logo at
-  the top left, which is drawn without him until he arrives. roam's sphere
-  does the same and becomes the "o" of the wordmark. Summed's name starts as
-  the word "Summed." across the screen; its period sweeps left over the
-  letters until only "S." is left, and that shrinks into the top left corner
-  as the logo (`<div class="name">`; `icon.png` takes over from the letters at
-  the very end). LODGE's white antlers go the other way: they start out lying
-  over the buck's own antlers, then grow and move aside for the words. Each
-  travelling piece says where it lines up: `data-joins` names what it joins,
-  and `data-spot` is the place on it (centre across, centre down and height,
-  each as a share of it). When each one sets off is a number at the top of
-  its section's styles: `--tee` (golfa), `--home` (roam), `--sum` (Summed),
-  `--turn` and `--part` (LODGE).
+- **Logos that arrive.** No section starts with its logo in place. Each logo
+  starts large in the middle of its section and shrinks into the top left
+  corner as you scroll, and the corner is drawn without it until it gets
+  there:
+  - golfa: the golfer joins "golfa.. preserve the game".
+  - roam: the sphere becomes the "o" of the wordmark.
+  - WAY: the big wheel turns as you scroll, then rolls up into the corner.
+  - Hew: the section opens with "Hi, I'm" and a large "Hew"; the name shrinks
+    into the corner.
+  - LODGE: the white antlers lift off the buck and rise into the logo, and
+    the word LODGE, which sits hard left until then, slides right to make
+    room for them.
+  - Summed: the word "Summed." folds down to "S." (its period sweeps left
+    over the letters) and that shrinks into the corner (`<div class="name">`;
+    `icon.png` takes over from the letters at the very end).
+
+  Each travelling piece says where it lines up: `data-joins` names what it
+  joins, and `data-spot` is the place on it (centre across, centre down and
+  height, each as a share of it). When each one sets off is a number at the
+  top of its section's styles: `--tee` (golfa), `--home` (roam), `--roll`
+  (WAY), `--hi` (Hew), `--turn` and `--part` (LODGE), `--sum` (Summed).
 - **LODGE's opening.** LODGE's section starts with a buck looking straight at
-  you (`<img class="buck">`, `LODGE/buck.webp`: the deer cut out of his
-  photograph, on nothing). His antlers turn LODGE white as he sinks back into
-  the dark, then the antlers grow and move aside for the words. To use another
-  picture, save it over that file (upright, 4 wide by 5 tall, transparent
-  background) and change `data-spot` on the `<img class="horns">` line to
-  where the new buck's antlers are.
+  you (`<div class="deer">` holds him and the white antlers; `LODGE/buck.webp`
+  is the deer cut out of his photograph, on nothing). His antlers turn LODGE
+  white as he sinks back into the dark, then they travel up into the logo.
+  To use another picture, save it over that file (upright, 4 wide by 5 tall,
+  transparent background) and change `--ax`, `--ay` and `--ah` in `.deer` (in
+  the styles) to where the new buck's antlers are: centre across, centre down
+  and height, each as a share of the picture.
 - **Floating pieces.** "DISAPPEARING LIGHT ON A SCREEN" (`<p class="light">`)
   stays off screen during the opening, comes up with golfa's section, then
   climbs slowly down the right side and fades at the top. The studio logo,
