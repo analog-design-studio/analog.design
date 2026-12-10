@@ -27,7 +27,7 @@
   #sky { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
   main, footer { position: relative; z-index: 1; }
   .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px 24px; flex-wrap: wrap; margin-bottom: 48px; }
-  /* hero: the sphere among the stars, captioned like the 1.2 announcement */
+  /* hero: the sphere among the stars, captioned like the 1.3 announcement */
   .hero { margin-bottom: clamp(64px, 8vw, 112px); }
   .sphere { display: block; width: clamp(200px, 30vw, 420px); height: auto; margin: 0 auto clamp(48px, 7vw, 104px); }
   .intro { display: flex; justify-content: space-between; margin: 0; color: var(--orange); font-weight: 300; font-size: clamp(20px, 1.5vw + 12px, 36px); line-height: 1; }
@@ -99,7 +99,7 @@
 
   <div class="hero">
     <img class="sphere" src="/roam/sphere.svg" alt="">
-    <p class="intro"><span>introducing</span><span>v1.2</span></p>
+    <p class="intro"><span>introducing</span><span>v1.3</span></p>
   </div>
 
   <p class="eyebrow">roam for iPhone · iOS 26 and later</p>
@@ -116,13 +116,14 @@
       <li>Tap a time for a one-off alarm today or tomorrow, or pick a specific date.</li>
       <li>Press and hold a time for two seconds to make it repeat. If no days are chosen yet, it starts on Monday to Friday.</li>
       <li>Repeats can run weekly, every other week, every third week, or monthly (for example, the second Tuesday of each month).</li>
-      <li>One-offs are white. Repeats come in three colors (orange, cyan and purple), and you can name what each color is for in settings.</li>
+      <li>One-offs are white. Repeats come in five colors (orange, blue, purple, yellow and red), and you can name what each color is for in settings.</li>
       <li>Name any alarm. The name appears when it rings.</li>
       <li>Swipe left to see every alarm across all zones, grouped by color.</li>
       <li>Snooze for 7.5 minutes, as many times as you like. The countdown shows on the Lock Screen and in the Dynamic Island.</li>
-      <li>Choose from eight alarm tones. The sound starts quiet and builds over about sixteen seconds to half volume. Turn on BOOST in settings to let it climb to full volume.</li>
+      <li>Choose from eight alarm tones, or add a sound of your own from Files. The sound starts quiet and builds over about sixteen seconds to half strength. Turn on BOOST in settings to let it climb to full strength, if your phone's volume allows.</li>
       <li>Switch to a 24-hour clock in settings.</li>
       <li>Alarms are matched by clock time, so a Los Angeles alarm can ring in Phoenix when both share the same hour.</li>
+      <li>Settings has short notes, under Nuance, on how roam behaves when you travel.</li>
     </ul>
   </section>
 
@@ -130,33 +131,49 @@
   <section id="support">
     <h1>Support</h1>
     <ul>
-      <li>Don't rely on roam as your only alarm for anything important. Set a backup.</li>
-      <li>Delete an alarm by tapping its pill on the grid or swiping its row in the tray. One-off alarms clear themselves after ringing.</li>
-      <li>To clear every alarm in a zone, pull the time grid down from the top and let go.</li>
-      <li>Alarms in zones you haven't been in for three months expire automatically.</li>
-      <li>If an alarm doesn't ring, check that your phone is in its zone and that roam has permission to schedule alarms.</li>
-      <li>After changing time zones, open roam so it can re-check your zone.</li>
-      <li>Bug reports and zone issues go to <a href="mailto:helloanalogdesign@gmail.com?subject=roam">helloanalogdesign@gmail.com</a>.</li>
+      <li>Don't rely on roam as your only alarm for a flight or anything else you can't miss. Set a backup.</li>
+      <li>The first time roam opens, it shows three short warnings and asks you to accept the Terms and Privacy Policy. roam can't be used until you tap Accept. If you already had roam, you see this screen once after updating to 1.3. If the terms change, roam shows it again. Settings shows the date you accepted.</li>
+      <li>roam asks for permission to schedule alarms when you set your first alarm. If you say no, nothing can ring. To fix that, turn Alarms on for roam in iPhone Settings.</li>
+      <li>An alarm rings only while your phone is in the alarm's time zone, or in one that shares the same clock time. Alarms for other zones are listed as inactive and stay silent.</li>
+      <li>Open roam when you land. roam picks up a new time zone only when it is opened. Until you open it there, alarms for that zone stay silent, and alarms from the zone you left can still ring.</li>
+      <li>A one-off alarm set for another zone is dropped if its time passes before you get there and open roam.</li>
+      <li>Biweekly, triweekly and monthly alarms are lined up ten weeks ahead and topped up each time roam is opened. If roam isn't opened for ten weeks, they stop.</li>
+      <li>Alarms in a time zone you haven't been back to for three months are removed automatically.</li>
+      <li>Alarms ring at the volume your phone is set to. BOOST can't make them louder than that.</li>
+      <li>To remove an alarm, tap its lit time on the grid or swipe its row in the tray. Tapping a lit time removes the alarm at once, with no undo. Swiping in the tray asks first, then shows Undo for a few seconds. One-off alarms clear themselves after ringing.</li>
+      <li>To clear every alarm in a zone, pull the time grid down from the top and let go. roam asks first.</li>
+      <li>To add your own sound, open an alarm's tones, tap "+ your sound" and pick an audio file such as an MP3, M4A or WAV. Protected music won't work. roam re-makes the sound to 24 seconds: a longer file is cut and a shorter one loops. It gets the same quiet start and climb as roam's own tones. Add only sounds you have the right to use.</li>
+      <li>If you remove a sound you added, alarms that used it go back to the default sound. If an added sound's file is missing or iOS can't play it, the alarm rings with the default sound.</li>
+      <li>If roam can't open your saved alarms, it tells you and starts fresh. Alarms you set before won't ring, so set them again.</li>
+      <li>If an alarm doesn't ring, check four things: your phone is in the alarm's zone, you've opened roam since you arrived, Alarms is on for roam in iPhone Settings, and your volume is up.</li>
+      <li>Bug reports and zone issues go to <a href="mailto:helloanalogdesign@gmail.com?subject=roam">helloanalogdesign@gmail.com</a>. Include the roam version shown at the foot of Settings.</li>
     </ul>
   </section>
 
   <!-- ================================================================ -->
   <section id="privacy">
-    <h1>Privacy</h1>
-    <p class="eyebrow">Effective 24 November 2026. Replaces the version of 2 November 2026.</p>
+    <h1>Privacy policy</h1>
+    <p class="eyebrow">Effective 10 December 2026. Replaces the version of 27 November 2026.</p>
 
     <ul>
       <li>Alarms and settings are stored only on your phone.</li>
+      <li>roam also stores these only on your phone: any sounds you add, as copies re-made to 24 seconds; how often you've set each time; when your phone was last in each time zone; and the version of the terms you accepted, with the date and time you accepted them. We never receive any of it.</li>
       <li>roam reads only your phone's current time zone. It does not use GPS or location services.</li>
+      <li>To make an alarm ring, roam hands it to iOS on your phone: its time, its sound and its title, which is the alarm's or color's name, the time and the city.</li>
+      <li>When you add a sound, roam gets only the file you pick.</li>
       <li>The app has no server, account, sign-in or analytics, and makes no network connections.</li>
       <li>It requests one permission: scheduling alarms.</li>
+      <li>If roam can't read its saved alarms, it keeps a copy of the unreadable file on your phone. Deleting roam removes it, along with everything else roam stores.</li>
+      <li>What roam stores is included in your iPhone's iCloud or computer backup, under your Apple Account.</li>
+      <li>When you tap Terms, Privacy Policy or Support, your browser opens analog.design. Like any website, its host receives standard request details, such as your IP address and browser type.</li>
       <li>The app is not directed at children and collects no information from anyone.</li>
+      <li>If you email us, we use your email only to reply.</li>
       <li>Policy changes will be posted on this page with a new effective date. Questions go to <a href="mailto:helloanalogdesign@gmail.com?subject=roam">helloanalogdesign@gmail.com</a>.</li>
     </ul>
 
     <h2>If you live outside the United States</h2>
     <ul>
-      <li><strong>Who is responsible.</strong> analog design, in Oregon, USA, is responsible for the only personal information we handle, which is any email you send us. Everything roam stores stays on your iPhone, under your control.</li>
+      <li><strong>Who is responsible.</strong> analog design studio LLC, in Oregon, USA, is responsible for the only personal information we handle, which is any email you send us. Everything roam stores stays on your iPhone, under your control.</li>
       <li><strong>Why we handle it.</strong> We use your email only to answer you. It is held in the United States by our email provider.</li>
       <li><strong>Your rights.</strong> Depending on where you live, you may have the right to ask for a copy of the personal information we hold about you, to have it corrected or deleted, and to complain to your local data protection authority. Email <a href="mailto:helloanalogdesign@gmail.com?subject=roam">helloanalogdesign@gmail.com</a> and we will act on it.</li>
       <li><strong>What we don't do.</strong> We don't sell personal information, share it for advertising, track you or make automated decisions about you.</li>
@@ -167,31 +184,32 @@
   <!-- ================================================================ -->
   <section id="terms">
     <h1>Terms of use</h1>
-    <p class="eyebrow">Effective 24 November 2026.</p>
+    <p class="eyebrow">Effective 10 December 2026. Replaces the version of 27 November 2026. In roam 1.3 this is terms version 1.</p>
 
-    <p>These terms are an agreement between you and analog design, a business based in Oregon, USA ("analog design", "we", "us"). By downloading or using roam, you agree to them. If you don't agree, don't use roam. <strong>Section 12 requires disputes to be settled by individual arbitration, not in court or in a class action.</strong></p>
+    <p>These terms are an agreement between you and analog design studio LLC, an Oregon limited liability company ("analog design", "we", "us"). By tapping Accept when roam asks you to, or by downloading or using roam, you agree to them. If you don't agree, don't tap Accept and don't use roam. <strong>Section 12 requires disputes to be settled by individual arbitration, not in court or in a class action.</strong></p>
 
     <ol>
       <li><strong>License.</strong> Apple's <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Licensed Application End User License Agreement</a> (the "EULA") applies, together with these terms. If the two conflict, the EULA governs to the extent of the conflict. We grant you a personal, non-transferable, non-exclusive, revocable license to use roam on Apple devices you own or control, as the App Store's usage rules allow.</li>
-      <li><strong>Don't rely on roam alone.</strong> roam depends on iOS, your phone's settings, its battery, its volume and silent settings, and the time zone your phone reports. An alarm may not ring, may ring late, or may ring in a zone you didn't expect. Never use roam as your only alarm for anything important, including flights, travel connections, work, medication, appointments, childcare or safety. Set a backup.</li>
+      <li><strong>Don't rely on roam alone.</strong> roam depends on iOS, your phone's settings, its battery, its volume and silent settings, and the time zone your phone reports. roam can't ring at all unless you allow it to schedule alarms. roam learns that your phone has changed time zone only when you open it. Until then, alarms for the new zone stay silent and alarms from the zone you left can still ring. A one-off alarm set for another zone is dropped if its time passes before you open roam there. Biweekly, triweekly and monthly alarms are scheduled ten weeks ahead and stop if roam isn't opened in that time. Alarms in a zone you haven't been back to for three months are removed. An alarm may not ring, may ring late, or may ring in a zone you didn't expect. Never use roam as your only alarm for anything important, including flights, travel connections, work, medication, appointments, childcare or safety. Set a backup.</li>
       <li><strong>Time zones.</strong> roam matches alarms by clock time, using the time zone your phone reports. Zones, daylight saving rules and the way iOS reports them can change or be wrong. We aren't responsible for an alarm that rings, or doesn't ring, because of how a zone is defined or reported.</li>
-      <li><strong>Sound.</strong> Alarm tones build in volume, and BOOST lets them climb to full volume. Set a volume that is safe for your hearing and suitable for where you are.</li>
+      <li><strong>Sound.</strong> Alarm tones start quiet and build, and BOOST lets them climb to full strength. Alarms ring at the volume your phone is set to. roam can't raise it, so a low or muted phone can mean an alarm you don't hear. Set a volume that is safe for your hearing and suitable for where you are. A sound you add is re-made to 24 seconds with a quiet start, so it won't sound exactly like the original. If its file is missing, or iOS can't play it, the alarm rings with a default sound, and roam may not tell you.</li>
       <li><strong>Your choices and risk.</strong> You decide when and where to set alarms and what you rely on them for, at your own risk. We aren't responsible for any missed event, travel cost, lost booking, lost wages, injury or other loss arising from an alarm that did or didn't ring.</li>
-      <li><strong>Your data is your responsibility.</strong> Alarms and settings are stored only on your device. We have no copy and can't recover them. We aren't liable for any loss or corruption of data, however it happens.</li>
-      <li><strong>Your content.</strong> You own what you put in roam, such as alarm and color names. Because it never leaves your device, we don't receive or use it.</li>
+      <li><strong>Your data is your responsibility.</strong> Alarms and settings are stored only on your device. We have no copy and can't recover them. Removing an alarm by tapping its time on the grid is immediate and can't be undone. Undo in the alarms tray is offered for a few seconds and isn't guaranteed to work. If roam can't read its saved alarms, it starts fresh, and alarms you set before will not ring until you set them again. We aren't liable for any loss or corruption of data, however it happens.</li>
+      <li><strong>Your content.</strong> You own what you put in roam, such as alarm and color names. Because it never leaves your device, we don't receive or use it. If you add a sound, you confirm that you have the right to use it, and that you're adding it for your own personal use. roam can't check this, and you are responsible for it.</li>
       <li><strong>Our property.</strong> roam, its design, code, tones, name and logo belong to analog design and are protected by law. You may not copy, modify, distribute, sell, rent, reverse engineer, decompile or make derivative works of roam, except where the law expressly allows despite this restriction.</li>
       <li><strong>Disclaimer of warranties.</strong> TO THE FULLEST EXTENT PERMITTED BY LAW, ROAM AND THIS SITE ARE PROVIDED "AS IS" AND "AS AVAILABLE", WITH ALL FAULTS AND WITHOUT WARRANTY OF ANY KIND. WE DISCLAIM ALL WARRANTIES, EXPRESS, IMPLIED OR STATUTORY, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY, QUIET ENJOYMENT AND NON-INFRINGEMENT. WE DON'T WARRANT THAT ROAM WILL RING ON TIME OR AT ALL, OR THAT IT WILL BE UNINTERRUPTED, ERROR-FREE, SECURE OR COMPATIBLE WITH YOUR DEVICE, OR THAT DEFECTS WILL BE FIXED.</li>
       <li><strong>Limitation of liability.</strong> TO THE FULLEST EXTENT PERMITTED BY LAW, ANALOG DESIGN AND ITS OWNERS, MEMBERS, EMPLOYEES, CONTRACTORS AND AGENTS WILL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY OR PUNITIVE DAMAGES, OR FOR ANY LOSS OF DATA, PROFITS, REVENUE, WAGES, BOOKINGS, GOODWILL OR OPPORTUNITY, OR FOR PERSONAL INJURY OR PROPERTY DAMAGE, ARISING FROM OR RELATED TO ROAM, THIS SITE OR THESE TERMS, HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, EVEN IF WE WERE TOLD THEY WERE POSSIBLE. OUR TOTAL LIABILITY FOR ALL CLAIMS WILL NOT EXCEED THE GREATER OF THE AMOUNT YOU PAID FOR ROAM IN THE 12 MONTHS BEFORE THE CLAIM, OR US$10. THESE LIMITS APPLY EVEN IF A REMEDY FAILS OF ITS ESSENTIAL PURPOSE. Some places don't allow certain exclusions or limits, so some of these may not apply to you. Where that's the case, our liability is limited to the smallest amount the law allows.</li>
-      <li><strong>Indemnity.</strong> To the extent the law allows, you agree to defend, indemnify and hold harmless analog design and its owners, members, employees, contractors and agents from any claim, loss, liability, damage, cost or expense, including reasonable legal fees, arising from your use or misuse of roam, your activities, or your breach of these terms or the law.</li>
+      <li><strong>Indemnity.</strong> To the extent the law allows, you agree to defend, indemnify and hold harmless analog design and its owners, members, employees, contractors and agents from any claim, loss, liability, damage, cost or expense, including reasonable legal fees, arising from your use or misuse of roam, your activities, any sound you add, or your breach of these terms or the law.</li>
       <li><strong>Disputes and arbitration.</strong> Before filing any claim, email <a href="mailto:helloanalogdesign@gmail.com?subject=roam">helloanalogdesign@gmail.com</a> describing it, and give us 60 days to try to resolve it. If we can't, you and we agree that any dispute arising from or related to roam, this site or these terms will be resolved by <strong>binding individual arbitration</strong> administered by the American Arbitration Association under its Consumer Arbitration Rules, except that either side may bring an individual claim in small claims court. <strong>YOU AND WE WAIVE ANY RIGHT TO A JURY TRIAL AND TO TAKE PART IN A CLASS, COLLECTIVE OR REPRESENTATIVE ACTION.</strong> The arbitrator may award relief only to you individually. You may opt out of this section by emailing us within 30 days of first using roam, with your name and a statement that you opt out. If this section doesn't apply, claims go only to the state or federal courts in Oregon, and you and we consent to their jurisdiction.</li>
       <li><strong>Time limit.</strong> Any claim must be brought within one year after it arises, or it's permanently barred, to the extent the law allows.</li>
       <li><strong>Governing law.</strong> These terms are governed by the laws of the State of Oregon, USA, and the Federal Arbitration Act, without regard to conflict-of-law rules. The UN Convention on Contracts for the International Sale of Goods doesn't apply.</li>
       <li><strong>Apple.</strong> These terms are between you and analog design, not Apple. Apple has no obligation to provide maintenance or support for roam. If roam fails to meet any applicable warranty, you may notify Apple for a refund of the purchase price, if any, and Apple has no other warranty obligation. We, not Apple, are responsible for any product claims, consumer protection claims or intellectual property claims about roam, to the extent these terms don't disclaim them. Apple and its subsidiaries are third-party beneficiaries of these terms and may enforce them against you. You confirm that you aren't in a country under a US government embargo and aren't on any US government list of prohibited or restricted parties.</li>
-      <li><strong>Changes and ending.</strong> We may update these terms. We'll post the new version here with a new effective date. If you keep using roam after that, you accept the update. We may stop offering or supporting roam at any time. Your license ends automatically if you break these terms. Sections 2 to 6 and 8 to 17 survive.</li>
+      <li><strong>Changes and ending.</strong> We may update these terms. We'll post the new version here with a new effective date. roam may also ask you to accept the new version before you can keep using it. If you tap Accept, or keep using roam after the new version is posted, you accept the update. roam records the version you accepted and when, on your device only. We may stop offering or supporting roam at any time. Your license ends automatically if you break these terms. Sections 2 to 6 and 8 to 17 survive.</li>
       <li><strong>General.</strong> If any part of these terms is unenforceable, it will be enforced as far as possible, and the rest stays in effect. Not enforcing a term isn't a waiver. You may not transfer these terms. We may transfer them to a successor. These terms and the EULA are the whole agreement about roam.</li>
     </ol>
 
     <p><strong>International users: your local rights.</strong> This section applies if you live outside the United States. It is part of these terms, and where it conflicts with another section, this section wins.</p>
+
     <ul>
       <li><strong>Your local rights stay.</strong> Nothing in these terms takes away a right that the law of the country where you live gives you as a consumer and doesn't allow a contract to remove. If part of these terms isn't allowed where you live, that part doesn't apply to you, and the rest still does.</li>
       <li><strong>Limits on our liability.</strong> We don't exclude or limit our liability where your law doesn't allow it. Depending on where you live, that can include liability for death or personal injury caused by negligence, for fraud, and for intentional or grossly negligent acts. Every other exclusion and limit in these terms applies as far as your law allows.</li>

@@ -10,10 +10,10 @@ is what's live.
 CNAME                   tells GitHub Pages the site lives at analog.design
 .nojekyll               (already in the repo) tells GitHub Pages to publish the files as they are
 index.html              the home page: one scrolling page with a branded section per app
-404.html                sends other spellings of an address (/lodge, /WAY) to the right folder
+404.html                sends other spellings of an address (/lodge, /WAY/) to the right folder
 favicon.svg             browser-tab icon: the "a" from the studio logo
 logo.svg                the analog design studio logo, bottom-left on every product page (links home)
-golfa/
+golfa/                  (hidden for now: see "golfa.. is hidden" below)
   index.html            product page: description → #privacy → #terms
   assets/golfer.svg     the golfer, used as golfa's logo in the home page footer
   assets/golfer-white.svg  the golfer in white: large in golfa's section on the home page, then shrinking into its logo
@@ -28,7 +28,7 @@ roam/
   wordmark.svg          the horizontal mark at the top of the roam page
   wordmark-open.svg     the same mark without its sphere, in roam's section on the home page
   icon.png              app icon (used as the page's favicon)
-  phones/               three iPhone pictures for the home page
+  phones/               three iPhone pictures for the home page (roam 1.3)
   privacy/index.html    redirect → /roam/#privacy
   support/index.html    redirect → /roam/#support
 way/
@@ -36,14 +36,14 @@ way/
   mark.svg              the colour-wheel mark: top of the WAY page, the footer, and the wheel that rolls into the corner of WAY's home page section
   mark-offwhite.svg     the same mark in off-white, for dark backgrounds (not used yet)
   pattern.svg           the wheels in offset rows, tiled behind the whole WAY page
-  phones/               ten iPhone pictures for the home page
+  phones/               ten iPhone pictures for the home page (WAY 1.2)
 hew/
   index.html            product page: description → #support → #privacy → #terms
   icon.svg              the app icon (charcoal "Hew" bottom left on orange), used as the tab icon
   icon-shape.svg        the icon as a one-colour shape, for the home page footer
   mark.svg              the charcoal wordmark alone as a picture (not used: "Hew" is set as text)
-  phone.png             the iPhone that peeks down from the top of the Hew page
-  phones/               seven iPhone pictures for the home page
+  phone.png             the iPhone that peeks down from the top of the Hew page (Hew 1.1)
+  phones/               seven iPhone pictures for the home page (Hew 1.1)
 LODGE/
   index.html            product page: description → #support → #privacy → #terms
   icon.png              the app icon (antlers on brown), used as the LODGE page's tab icon
@@ -69,7 +69,12 @@ that each letter can move on its own; to change the logo, replace both.
 On github.com: open the repo → **Add file → Upload files** → drag in the
 changed files or folders (keep the same names and folder structure so they
 overwrite the old ones) → **Commit changes**. The live site updates in about
-a minute.
+a minute. When uploading a whole new copy of the site, open its folder and
+drag in what is inside it, not the folder itself.
+
+Uploading only adds files and replaces files of the same name. It never
+removes one. A file that is no longer wanted has to be deleted on GitHub by
+hand.
 
 To change text: open the page's `index.html` on GitHub, click the pencil,
 edit, commit. Each page is one file with its styles at the top and its text
@@ -79,9 +84,9 @@ below, in the order it appears on screen.
 
 roam, WAY, Hew and Summed each have a "Download from the App Store" button at
 the top right of their pages: the `<a class="store" href="…">` line near the
-top of the page. golfa and LODGE are not in the App Store yet, so they say
-"Coming soon" instead and nothing on the site should suggest Apple has
-approved them.
+top of the page. LODGE is not in the App Store yet (nor is golfa, which is
+hidden for now), so they say "Coming soon" instead and nothing on the site
+should suggest Apple has approved them.
 
 When one of them is approved, in two places (its own page, and its section of
 the home page `index.html`):
@@ -99,8 +104,9 @@ the home page `index.html`):
 styles; the short version:
 
 - **Sections.** Between the opening and the closing there is one
-  `<section class="app">` per app, in order: golfa, roam, WAY, Hew, LODGE,
-  Summed. Each is several screens tall. `style="--len: 5.2"` on a section is
+  `<section class="app">` per app, in batch order: roam, WAY, Hew, then
+  LODGE, then Summed. Where a section stands in the file is where it shows on
+  the page. Each is several screens tall. `style="--len: 5.2"` on a section is
   how many screens of scrolling it lasts.
 - **The opening.** The page starts with the studio logo's eighteen letters
   spread over the whole screen, edge to edge, white with their black 3D edges
@@ -111,23 +117,34 @@ styles; the short version:
   `glyph-…` is the logo's own drawing, and `shade-…` is the same letter without
   the logo's fine white outlines, which look like stray slivers when the
   letters are this large. The second fades into the first as the logo forms.
-- **The closing.** After Summed, the six app logos rise out of the footer,
-  grow, take on their own colours and settle into a grid that fills the screen
+- **The closing.** After Summed, the app logos rise out of the footer, grow,
+  take on their own colours and settle into a grid that fills the screen
   (`<nav class="grid">`; part 4 of the script). Each one opens its app's page.
+  The grid arranges itself for five logos (three, then two in the middle) or
+  six (three and three); on a phone, two to a row.
 - **Timing.** Inside a section, anything with `data-at="2.55 3.05"` is on
   screen between those two points, counted in screens scrolled since the
   section took over. `data-fade` is how long it takes to arrive and leave.
   To move a moment earlier or later, change those numbers.
 - **Words.** All the copy is plain text inside each section, taken from the
   product pages. Edit it in place.
-- **Phones.** The iPhone pictures are in each app's `phones/` folder (cut from
-  the Instagram artwork). golfa and LODGE have none yet, so they show empty
-  outlines: `<div class="slot"></div>`. To use a real picture, replace a slot
-  with `<img class="phone" src="/golfa/phones/NAME.webp" alt="…">`.
+- **Versions.** Each of the first three sections opens with its version, as
+  its artwork does: `v1.3` in roam's `<p class="intro">`, `V1.2` in WAY's
+  `<p class="caps version">`, and `v1.1` after the big "Hew"
+  (`<span class="ver">`). The roam and WAY pages show theirs too, near the
+  top. Change them when a new build's artwork arrives.
+- **Phones.** The iPhone pictures are in each app's `phones/` folder: the
+  phone alone, cut out of that build's App Store artwork, on nothing. A new
+  picture saved under the same name takes the old one's place. Hew's all
+  have one shape (660 wide by 1400 tall), which the page needs to know: if
+  that changes, change `--shape` in `.peek` (in the styles) to the new width
+  divided by the new height. LODGE (and golfa) have no pictures yet, so they
+  show empty outlines: `<div class="slot"></div>`. To use a real picture,
+  replace a slot with `<img class="phone" src="/LODGE/phones/NAME.webp" alt="…">`.
 - **Header menu.** Each section's header has its logo on the left and a small
   menu on the right: Support, Privacy and Terms (links to those parts of the
   app's page), then the "Download from the App Store" button, or "Coming soon"
-  for golfa and LODGE. On phones the menu sits above the button, and where
+  for LODGE (and golfa). On phones the menu sits above the button, and where
   the button is too wide to sit beside the logo it drops to a line of its own.
 - **Phones.** The rules for narrow screens are in one block near the end of
   the styles ("phones and narrow windows"), with a second short block for
@@ -140,17 +157,17 @@ styles; the short version:
   starts large in the middle of its section and shrinks into the top left
   corner as you scroll, and the corner is drawn without it until it gets
   there:
-  - golfa: the golfer joins "golfa.. preserve the game".
   - roam: the sphere becomes the "o" of the wordmark.
   - WAY: the big wheel turns as you scroll, then rolls up into the corner.
-  - Hew: the section opens with "Hi, I'm" and a large "Hew"; the name shrinks
-    into the corner.
+  - Hew: the section opens with "Hi, I'm" and a large "Hew" with its version
+    after it; the version fades and the name shrinks into the corner.
   - LODGE: the white antlers lift off the buck and rise into the logo, and
     the word LODGE, which sits hard left until then, slides right to make
     room for them.
   - Summed: the word "Summed." folds down to "S." (its period sweeps left
     over the letters) and that shrinks into the corner (`<div class="name">`;
     `icon.png` takes over from the letters at the very end).
+  - golfa (hidden for now): the golfer joins "golfa.. preserve the game".
 
   Each travelling piece says where it lines up: `data-joins` names what it
   joins, and `data-spot` is the place on it (centre across, centre down and
@@ -166,9 +183,9 @@ styles; the short version:
   the styles) to where the new buck's antlers are: centre across, centre down
   and height, each as a share of the picture.
 - **Floating pieces.** "DISAPPEARING LIGHT ON A SCREEN" (`<p class="light">`)
-  stays off screen during the opening, comes up with golfa's section, then
-  climbs slowly down the right side and fades at the top. The studio logo,
-  its line (`<p class="tagline">`) and the six app logos (`<nav class="dock">`)
+  stays off screen during the opening, comes up with the first app's section,
+  then climbs slowly down the right side and fades at the top. The studio
+  logo, its line (`<p class="tagline">`) and the app logos (`<nav class="dock">`)
   stay at the bottom. The app logos are drawn in one colour that follows the
   section behind them; tapping one jumps to that app's section.
 - **Motion.** `--m` at the top of the styles scales all drift and tilt
@@ -176,16 +193,61 @@ styles; the short version:
   motion get 0 automatically.
 
 To add an app: copy a section, give it a new `id`, add a link to it in the
-dock (changing `repeat(6, …)` in `.dock` to the new count), and add a tile for
-it in the closing grid.
+dock, and add a tile for it in the closing grid, all three in the same place
+in the order. The dock makes room by itself. The closing grid is set out for
+five or six logos; with more than six, give `.grid` another row.
+
+## golfa.. is hidden
+
+golfa.. is off the site until it is ready to launch. Nothing was deleted:
+
+- On the home page its section, its logo in the footer and its tile in the
+  closing grid are still in `index.html`, each wrapped in `<template>` tags,
+  which keep a piece of a page in the file without showing it. They are
+  marked `PARKED 1 of 3`, `2 of 3` and `3 of 3`.
+- Its own page, `golfa/`, is untouched apart from one line that asks search
+  engines to leave it out. Nothing on the site links to it, but its address
+  (`analog.design/golfa/`, with `#privacy` and `#terms`) still answers, so
+  anything that already points there keeps working.
+
+To bring it back:
+
+1. In `index.html`, find the three `PARKED` marks and delete the `<template>`
+   and `</template>` lines at each. To change where golfa comes in the order,
+   move its section, its dock link and its tile to the same place in each.
+2. In `golfa/index.html`, delete the line `<meta name="robots" content="noindex">`
+   and the note above it.
+
+To take its page down as well, replace `golfa/index.html` with a redirect like
+`roam/privacy/index.html`, pointing at `/`.
 
 ## Addresses and capital letters
 
 GitHub Pages treats capitals as different addresses. The apps link to
 `analog.design/LODGE/` and `analog.design/Summed/`, so those two folders keep
 their capitals. `404.html` sends any other spelling (`/lodge`, `/summed`,
-`/WAY`, `/Hew`) to the right folder. When you add a project, add its folder
-name to the list at the top of `404.html`.
+`/WAY/`, `/Hew`) to the right folder, keeping anything after the folder's
+name (`/WAY/#terms` goes to `/way/#terms`). When you add a project, add its
+folder name to the list at the top of `404.html`.
+
+What each app opens, and so what must always load:
+
+- roam 1.3: `analog.design/roam/`, `/roam/#terms`, `/roam/#privacy`
+- WAY 1.2: `analog.design/WAY/`, in capitals. The page lives in `way/`, so
+  this one address arrives by way of `404.html`. Don't remove `404.html`, or
+  `'way'` from its list.
+- Hew 1.1: `analog.design/hew/`, `/hew/#privacy`, `/hew/#terms`
+
+On roam's, WAY's and Hew's pages the Privacy policy is always
+`<section id="privacy">` and the Terms of use `<section id="terms">`.
+
+## The words on the product pages
+
+The copy on each product page comes, word for word, from that app's
+"Legalese and Support" doc. When a doc changes, the page is rebuilt from it:
+on roam's page the Features, Support, Privacy policy and Terms of use
+sections; on WAY's and Hew's the two paragraphs above Support as well. The
+styles, header and hero of each page are not touched by that.
 
 ## Page backgrounds
 
@@ -198,8 +260,9 @@ name to the list at the top of `404.html`.
   they are. On the home page the wheels are drawn and turned by part 7 of the
   script in `index.html` (`SPIN` is how fast they turn; `.way canvas` sets how
   faded they are).
-- **Hew**: the phone on the Hew page is `hew/phone.png`, cut from the Instagram
-  artwork.
+- **Hew**: the phone on the Hew page is `hew/phone.png`, cut from the App Store
+  artwork and turned upside down (780 by 545; a picture the same shape can be
+  saved over it).
 
 ## Adding a project
 
@@ -209,8 +272,8 @@ name to the list at the top of `404.html`.
 2. Put the logo (SVG or PNG) in that folder.
 3. On the home page (`index.html`), copy one app's `<section class="app">`,
    give it a new `id`, colours and words, then add a link to it in
-   `<nav class="dock">` (changing `repeat(6, …)` in `.dock` to the new count)
-   and a tile in `<nav class="grid">`.
+   `<nav class="dock">` and a tile in `<nav class="grid">`, in the same place
+   in the order.
 4. Add the folder's name to the list at the top of `404.html`.
 
 ## Domain

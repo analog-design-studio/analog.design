@@ -45,6 +45,16 @@
      all capitals, Hew and Summed are written normally. For roam, WAY and
      LODGE the styles enforce this (text-transform), so text typed either
      way shows correctly.
+
+     The apps run in batch order: roam, WAY, Hew, then LODGE, then Summed.
+
+     golfa.. is hidden for now. Nothing of it has been deleted: its section,
+     its logo in the footer and its tile in the closing grid are still in
+     this file, each wrapped in <template> tags, which keep a piece of the
+     page in the file without showing it. The three places are marked
+     PARKED 1 of 3, 2 of 3 and 3 of 3. To bring golfa.. back, delete the
+     <template> and </template> lines at each. Its styles, below, were left
+     as they are.
      ===================================================================== */
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -238,7 +248,7 @@
   .hello { position: absolute; z-index: 0; left: 0; bottom: 3vh; pointer-events: none; }      /* under the phones: on its way up the name passes behind them */
   .hi { font-size: clamp(34px, 5vw, 84px); margin-bottom: 0.3em; opacity: var(--on); }
   .me {
-    width: max-content; font-size: min(clamp(96px, 17vw, 280px), 30vh);
+    position: relative; width: max-content; font-size: min(clamp(96px, 17vw, 280px), 30vh);
     --go: clamp(0, calc((var(--s, 0) - var(--hi)) / 0.75), 1);
     --away: calc(var(--go) * var(--go) * (3 - 2 * var(--go)));      /* 0: in the opening. 1: in the corner. */
     --lead: calc(1 - (1 - var(--away)) * (1 - var(--away)));        /* it shrinks first, staying against the left edge… */
@@ -246,8 +256,12 @@
     opacity: var(--in);
     transform: translate3d(calc(var(--dx, 0px) * var(--lead)), calc(var(--dy, 0px) * var(--lag)), 0) scale(calc(1 + (var(--k, 1) - 1) * var(--lead)));
   }
-  /* the phones peek in from an edge: the left side, the top, or up from behind the footer */
-  .peek { position: absolute; z-index: 1; --ph: min(78vh, 62vw); --pw: calc(var(--ph) * 0.4797); --show: 0.56; }
+  /* the version, as on the 1.1 artwork: small, after the name and on its baseline (under it on a phone).
+     It belongs to the opening: it fades as the name sets off for the corner. */
+  .ver { position: absolute; left: 100%; bottom: 0.18em; margin-left: 0.24em; font-size: 0.36em; line-height: 0.92; white-space: nowrap; opacity: var(--on); }
+  /* the phones peek in from an edge: the left side, the top, or up from behind the footer.
+     --shape: a phone picture's width as a share of its height (the files in /hew/phones/ are 660 by 1400) */
+  .peek { position: absolute; z-index: 1; --shape: 0.4714; --ph: min(78vh, 62vw); --pw: calc(var(--ph) * var(--shape)); --show: 0.56; }
   .peek img { width: var(--pw); height: var(--ph); }
   .from-top { top: 0; left: calc((100vw - var(--side)) * 0.47); transform: translate3d(-50%, calc(-100% + var(--on) * var(--show) * 100% + var(--u) * 3% * var(--m)), 0); }
   .from-top img { transform: rotate(180deg); }
@@ -258,8 +272,8 @@
      --markw: room for the word "Hew"; --menuw: room for the menu and button; --slot: what is left between them */
   @media (min-width: 761px) {
     .hew { --markw: clamp(94px, 12.9vw, 201px); --menuw: 500px; }
-    .hew .from-top { --slot: calc(100vw - var(--side) - var(--gutter) - var(--markw) - var(--menuw)); --pw: min(calc(var(--ph) * 0.4797), calc(var(--slot) - 48px)); left: calc(var(--gutter) + var(--markw) + var(--slot) / 2); }
-    .hew .from-top img { height: calc(var(--pw) / 0.4797); }
+    .hew .from-top { --slot: calc(100vw - var(--side) - var(--gutter) - var(--markw) - var(--menuw)); --pw: min(calc(var(--ph) * var(--shape)), calc(var(--slot) - 48px)); left: calc(var(--gutter) + var(--markw) + var(--slot) / 2); }
+    .hew .from-top img { height: calc(var(--pw) / var(--shape)); }
   }
   @media (min-width: 761px) and (max-width: 1099px) {       /* not enough room for one line: the menu goes above the button */
     .hew { --menuw: 266px; }
@@ -405,8 +419,9 @@
   .studio-logo.plain .lines { display: none; }
   .no-js .studio-logo { display: none; }
   .tagline { flex: none; width: min(13em, 24vw); font-size: clamp(14px, 0.6vw + 11px, 22px); line-height: 1.25; }
-  /* the app logos, in one colour that follows the section behind them; tap one to jump to its section */
-  .dock { flex: 1; min-width: 0; max-width: 700px; margin-left: clamp(0px, 2vw, 40px); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(8px, 1.6vw, 28px); align-items: end; }
+  /* the app logos, in one colour that follows the section behind them; tap one to jump to its section.
+     One column for each logo, however many there are; --most is the largest a logo is drawn. */
+  .dock { --most: calc(var(--studio) * 0.9); flex: 1; min-width: 0; margin-left: clamp(0px, 2vw, 40px); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, var(--most)); gap: clamp(8px, 1.6vw, 28px); align-items: end; }
   .dock a {
     display: block; aspect-ratio: 1 / 1; max-height: var(--studio);
     padding: calc((100% - var(--fit, 84%)) / 2);        /* --fit: how much of its square each logo fills */
@@ -417,9 +432,12 @@
   .dock a:hover, .dock a:focus-visible, .dock a.on { opacity: 1; outline: none; }
   .lifted .dock a { opacity: 0; pointer-events: none; transition: none; }      /* during the closing grid the logos are up there instead */
 
-  /* ---- the closing grid: the same logos, grown to fill the screen ----- */
-  .grid { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); visibility: hidden; }
-  .grid a { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; color: inherit; }
+  /* ---- the closing grid: the same logos, grown to fill the screen -----
+     Three logos to a row: six columns, and each logo takes two. Six logos fill both rows. With five, the
+     last two sit in the middle of the second row, which is what the third rule is for. */
+  .grid { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); visibility: hidden; }
+  .grid a { grid-column: span 2; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; color: inherit; }
+  .grid a:nth-of-type(4):nth-last-of-type(2) { grid-column: 2 / span 2; }
   .tile { position: relative; display: block; width: var(--tile, 22vmin); height: var(--tile, 22vmin); --mono: 0; }
   .tile .shape, .tile img { position: absolute; top: 50%; left: 50%; width: var(--fit); height: var(--fit); transform: translate(-50%, -50%); }
   .tile .shape { background-color: currentColor; -webkit-mask: var(--shape) center / contain no-repeat; mask: var(--shape) center / contain no-repeat; opacity: calc(var(--mono) * var(--dim, 1)); }
@@ -447,9 +465,10 @@
     .summed .links a { font-size: 11px; }
     .soon { padding: 9px 13px; font-size: 10px; }
     .hew .mark { font-size: 40px; }
-    .hello { bottom: 1vh; }
+    .hello { bottom: calc(1vh + var(--say) * 0.66); }      /* lifted by one line: the version sits under the name here */
     .hi { font-size: calc(var(--say) * 0.7); }
     .me { font-size: calc(var(--say) * 2.3); }
+    .ver { left: 0; top: 100%; bottom: auto; margin: 0; font-size: 0.3043em; }      /* the size of "Hi, I'm" */
     .duo, .duo.flip { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 2vh; align-items: start; }
     .duo.flip .words { order: 0; }
     /* a picture sits in the middle of the room the words leave; if it is taller than that room it starts
@@ -471,7 +490,7 @@
        --say: the size of the big captions. --room: the height between the header and a four-line caption at
        the bottom, which is where the phones from the left sit; on a short screen the phones shrink to fit it. */
     .hew { --say: clamp(40px, 12vw, 72px); --room: calc(var(--vh) - var(--foot) - var(--top) - 96px - var(--say) * 3.68 - 8px); }
-    .peek { --ph: min(64vh, 118vw, (var(--room) - 12px) / 0.4797); }
+    .peek { --ph: min(64vh, 118vw, (var(--room) - 12px) / var(--shape)); }
     .from-top { top: calc(var(--top) + 96px + var(--room) / 2); left: 0; width: var(--ph); height: var(--pw); transform: translate3d(calc(-100% + var(--on) * var(--show) * 100% + var(--u) * 3% * var(--m)), -50%, 0); }
     .from-top img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(90deg); }
     .from-left { top: calc(var(--top) + 96px + var(--room) / 2); }
@@ -481,8 +500,11 @@
     .say.for-bottom { top: var(--headroom); }
     /* footer: the app logos get their own row above the studio logo and line */
     .base { flex-wrap: wrap; align-content: flex-end; padding-bottom: 28px; row-gap: 14px; }
-    .dock { order: -1; flex-basis: 100%; max-width: none; margin: 0; gap: 10px; }
-    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+    .dock { order: -1; flex-basis: 100%; margin: 0; gap: 10px; }
+    /* the closing grid: two logos to a row (four columns, each logo takes two); a fifth sits alone in the middle of the last row */
+    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+    .grid a:nth-of-type(4):nth-last-of-type(2) { grid-column: span 2; }
+    .grid a:nth-of-type(5):last-of-type { grid-column: 2 / span 2; }
     .tagline { flex: 1; width: auto; font-size: 13px; }
   }
 
@@ -531,8 +553,12 @@
 
 
 <!-- ============================== golfa.. ==============================
-     data-band (here and on Hew, LODGE and Summed): the footer strip is a solid band of the
-     section's colour, so phones can rise from behind it. roam and WAY leave it see-through. -->
+     PARKED 1 of 3: golfa.. is hidden for now. Its section is kept here, whole, inside <template> tags,
+     which keep it in the file without showing it. To bring it back, delete the <template> line just below
+     and the </template> line after the section, then do the same for its tile in the closing grid
+     (PARKED 2 of 3) and its logo in the footer (PARKED 3 of 3). Where a section stands in this file is
+     where it shows on the page. -->
+<template>
 <section class="app golfa" id="golfa" data-ink="#FAFAF8" data-band style="--len: 2.6">
   <div class="stage"><div class="safe">
     <header class="head" data-at="-0.45 99" data-fade="0.3">
@@ -562,6 +588,7 @@
     </div>
   </div></div>
 </section>
+</template>
 
 
 <!-- =============================== roam =============================== -->
@@ -579,7 +606,7 @@
       </header>
 
       <img class="orb" data-at="0.4 99" data-fade="1.2 0.4" src="/roam/sphere.svg" alt="" data-joins=".roam .mark img" data-spot="0.3745 0.4158 0.6683">
-      <p class="intro" data-at="0 0.9" data-fade="0.14 0.3"><span>introducing</span><span>v1.2</span></p>
+      <p class="intro" data-at="0 0.9" data-fade="0.14 0.3"><span>introducing</span><span>v1.3</span></p>
 
       <div class="beat solo" data-at="1.55 2.05" data-fade="0.25">
         <div class="words">
@@ -602,7 +629,7 @@
           <h2>organized by<br>color and name</h2>
           <p>land in tokyo and your tokyo alarms wake up; your los angeles ones go quiet until you're home.</p>
         </div>
-        <div class="visual"><img class="phone" src="/roam/phones/color-and-name.webp" alt="roam on an iPhone: a list of named alarms grouped by color"></div>
+        <div class="visual"><img class="phone" src="/roam/phones/color-and-name.webp" alt="roam on an iPhone: named alarms in five colors, the ones for Los Angeles active and the ones for Tokyo waiting"></div>
       </div>
 
       <div class="beat duo" data-at="4.55 9" data-fade="0.25">
@@ -610,7 +637,7 @@
           <h2>gently<br>wake you</h2>
           <p>no account, no server, no analytics — everything stays on your phone.</p>
         </div>
-        <div class="visual"><img class="phone" src="/roam/phones/gently-wake-you.webp" alt="roam on an iPhone: settings for a 24-hour clock and BOOST volume"></div>
+        <div class="visual"><img class="phone" src="/roam/phones/gently-wake-you.webp" alt="roam on an iPhone: settings for a 24-hour clock, BOOST, and what each color is for"></div>
       </div>
     </div>
   </div>
@@ -635,7 +662,7 @@
            arrived (data-at starts at about 0, with a short fade): that way nothing shows through the footer on the way up -->
       <div class="beat duo hero" data-at="0.05 0.6" data-fade="0.1 0.25">
         <div class="words">
-          <p class="caps version"><b>V</b>1.1</p>
+          <p class="caps version"><b>V</b>1.2</p>
           <h2 class="caps">Color<br>your<br>w<b>a</b>y</h2>
         </div>
         <div class="visual"><img class="wheel" src="/way/mark.svg" alt="" data-joins=".way .mark" data-spot="0.5 0.5 1"></div>
@@ -645,36 +672,38 @@
         <div class="words">
           <p class="eyebrow">WAY for iPhone · iOS 17 and later</p>
           <h2>WAY allows you to capture, save, organize, and share colors and palettes.</h2>
-          <p>Point the camera at a color, or upload a photo. WAY reads the color, names it, and shows ten harmonies with HEX and RGB codes. Save colors and palettes into Projects. No account. Nothing leaves your phone.</p>
+          <p>Point the camera at a color, or upload a photo. WAY estimates the color, names it, and shows ten harmonies with HEX and RGB codes. Fine tune any color on the wheel, then save colors and palettes into Projects. No account. WAY sends nothing anywhere.</p>
         </div>
       </div>
 
       <!-- the filmstrip: to add or remove a phone, add or remove a <div class="frame"> and change the 9 in .strip's transform to one less than the number of frames -->
       <div class="window"><div class="strip" data-at="2.25 5.5" data-fade="0.01">
-        <div class="frame"><h3 class="caps">Color<br>your<br>w<b>a</b>y</h3><img src="/way/phones/color-your-way.webp" alt="WAY's opening screen"></div>
+        <div class="frame"><h3 class="caps">Color<br>your<br>w<b>a</b>y</h3><img src="/way/phones/color-your-way.webp" alt="WAY's home page: the words Color Your Way set around a wheel"></div>
         <div class="frame"><h3 class="caps">Capt<b>u</b>re any<br>color in<br>the wild</h3><img src="/way/phones/capture.webp" alt="WAY reading a color from the camera"></div>
-        <div class="frame"><h3 class="caps"><b>Z</b>oom into<br>subtle<br>detail</h3><img src="/way/phones/zoom.webp" alt="WAY zoomed in on part of a picture"></div>
+        <div class="frame"><h3 class="caps"><b>Z</b>oom into<br>subtle<br>detail</h3><img src="/way/phones/zoom.webp" alt="WAY zoomed in on part of a picture, asking whether this is the color you meant"></div>
         <div class="frame"><h3 class="caps">Instantly<br>copy he<b>x</b> and<br>RGB codes</h3><img src="/way/phones/codes.webp" alt="WAY showing a color's HEX and RGB codes"></div>
         <div class="frame"><h3 class="caps">Play with<br>10 color<br><b>h</b>armonies</h3><img src="/way/phones/harmonies.webp" alt="WAY showing color harmonies"></div>
         <div class="frame"><h3 class="caps">Spin<br>the<br><b>w</b>heel</h3><img src="/way/phones/spin-the-wheel.webp" alt="WAY's color wheel"></div>
         <div class="frame"><h3 class="caps">Save unlimited<br><b>p</b>alettes<br>and colors</h3><img src="/way/phones/save-palettes.webp" alt="Saving a palette in WAY"></div>
         <div class="frame"><h3 class="caps">Map pro<b>j</b>ects<br>to your real<br>world builds</h3><img src="/way/phones/projects.webp" alt="Projects in WAY's library"></div>
         <div class="frame"><h3 class="caps">Nes<b>t</b> palettes<br>and colors<br>into projects</h3><img src="/way/phones/nest.webp" alt="Palettes inside a project in WAY"></div>
-        <div class="frame"><h3 class="caps">U<b>p</b>load images<br>from your<br>device</h3><img src="/way/phones/upload.webp" alt="WAY reading a color from an uploaded photo"></div>
+        <div class="frame"><h3 class="caps">U<b>p</b>load images<br>from your<br>device</h3><img src="/way/phones/upload.webp" alt="WAY reading a color from a picture"></div>
       </div></div>
     </div>
   </div>
 </section>
 
 
-<!-- ================================ Hew ================================ -->
+<!-- ================================ Hew ================================
+     data-band (here and on LODGE and Summed): the footer strip is a solid band of the section's
+     colour, so phones can rise from behind it. roam and WAY leave it see-through. -->
 <section class="app hew" id="hew" data-ink="#12130D" data-band style="--len: 6.65">
   <div class="stage">
     <div class="peek from-top" data-at="-0.2 1.2" data-fade="0.35 0.25"><img src="/hew/phones/intuitive-native-design.webp" alt="Hew on an iPhone, hanging upside down from the top of the screen"></div>
 
     <div class="peek from-left" data-at="2.55 2.75" data-fade="0.2"><img src="/hew/phones/set-goals.webp" alt="Hew's list of goals"></div>
     <div class="peek from-bottom" data-at="3.15 3.35" data-fade="0.2"><img src="/hew/phones/attach-habits-and-tasks.webp" alt="Habits and tasks attached to goals in Hew"></div>
-    <div class="peek from-top" data-at="3.75 3.95" data-fade="0.2"><img src="/hew/phones/monitor-progress.webp" alt="Hew's insights screen"></div>
+    <div class="peek from-top" data-at="3.75 3.95" data-fade="0.2"><img src="/hew/phones/monitor-progress.webp" alt="Hew's Insights: streaks, goals reached, time to complete and the mix by color family"></div>
     <div class="peek from-left" data-at="4.35 4.55" data-fade="0.2"><img src="/hew/phones/swipe-action.webp" alt="Swiping a goal in Hew to edit or delete it"></div>
     <div class="peek from-bottom" data-at="4.95 5.15" data-fade="0.2"><img src="/hew/phones/calendar-view.webp" alt="Hew's calendar"></div>
     <div class="peek from-top" data-at="5.55 5.75" data-fade="0.2"><img src="/hew/phones/organize-by-color.webp" alt="Choosing a color family for a goal in Hew"></div>
@@ -689,10 +718,10 @@
         </nav>
       </header>
 
-      <!-- The opening: "Hi, I'm" and, large, "Hew". As you scroll, the name shrinks into the top left corner. -->
+      <!-- The opening: "Hi, I'm" and, large, "Hew", with the version after it. As you scroll, the version fades and the name shrinks into the top left corner. -->
       <div class="hello">
         <p class="hi" data-at="-0.2 0.35" data-fade="0.35 0.25">Hi, I’m</p>
-        <p class="me" data-at="-0.2 99" data-fade="0.35" data-joins=".hew .mark" data-spot="0.5 0.5 1">Hew</p>
+        <p class="me" data-at="-0.2 99" data-fade="0.35" data-joins=".hew .mark" data-spot="0.5 0.5 1">Hew <span class="ver" data-at="-0.2 0.35" data-fade="0.35 0.25">v1.1</span></p>
       </div>
 
       <p class="say tagline-stack" data-at="0.85 1.2" data-fade="0.25">Goals<br>Habits<br>Tasks<br>Period</p>
@@ -701,7 +730,7 @@
         <div class="words">
           <p class="eyebrow">Hew for iPhone · iOS 17 and later</p>
           <h2>Hew puts goals, habits and tasks all in one place.</h2>
-          <p>Set a goal, attach the habits and tasks that get you there, and check them off each day. Hew shows your streaks, a calendar of what you did, and insights over any time frame. No account. Nothing leaves your phone.</p>
+          <p>Set a goal, attach the habits and tasks that get you there, and check them off each day. Hew shows your streaks, a calendar of what you did, a week at a glance, and insights over any time frame. Notifications are optional. No account. Hew sends nothing anywhere.</p>
         </div>
       </div>
 
@@ -827,11 +856,15 @@
 
 <!-- ============================ the closing grid ============================
      After Summed, the app logos leave the footer, grow, and settle into a grid that fills
-     the screen. Here each one is in full colour and opens its app's page. -->
+     the screen. Here each one is in full colour and opens its app's page. The tiles are in
+     the same order as the logos in the footer. -->
 <section class="app outro" id="apps" data-ink="#000000" style="--len: 1.3">
   <div class="stage"><div class="safe">
     <nav class="grid" aria-label="All apps">
+      <!-- PARKED 2 of 3: golfa..'s tile. Delete the two <template> lines around it to bring it back. -->
+      <template>
       <a href="/golfa/" title="golfa.."><span class="tile" style="--shape: url(/golfa/assets/golfer.svg); --fit: 100%"><i class="shape"></i><img src="/golfa/assets/golfer.svg" alt="golfa.."></span></a>
+      </template>
       <a href="/roam/" title="roam"><span class="tile" style="--shape: url(/roam/sphere-shape.png); --fit: 82%"><i class="shape"></i><img src="/roam/sphere.svg" alt="roam"></span></a>
       <a href="/way/" title="WAY"><span class="tile" style="--shape: url(/way/mark.svg); --fit: 82%"><i class="shape"></i><img src="/way/mark.svg" alt="WAY"></span></a>
       <a href="/hew/" title="Hew"><span class="tile" style="--shape: url(/hew/icon-shape.svg); --fit: 72%"><i class="shape"></i><img src="/hew/icon.svg" alt="Hew"></span></a>
@@ -1185,10 +1218,13 @@
 <footer class="base">
   <a class="studio" href="/" aria-label="analog design studio, back to the top"><noscript><img src="/logo.svg" alt="analog design studio"></noscript></a>
   <p class="tagline">lovingly crafted digital artifacts for the discerning and the obsessed</p>
-  <!-- To add an app: add its section above, one link here pointing at the section's id (and change repeat(6, …) in .dock),
-       and one tile in the closing grid (<nav class="grid">, just above; its columns and rows are set in .grid). -->
+  <!-- To add an app: add its section above, one link here pointing at the section's id, and one tile in the
+       closing grid (<nav class="grid">, just above). Keep all three in the same order. -->
   <nav class="dock" aria-label="Apps">
+    <!-- PARKED 3 of 3: golfa..'s logo. Delete the two <template> lines around it to bring it back. -->
+    <template>
     <a href="#golfa" title="golfa.." aria-label="golfa.." style="--shape: url(/golfa/assets/golfer.svg); --fit: 100%"></a>
+    </template>
     <a href="#roam" title="roam" aria-label="roam" style="--shape: url(/roam/sphere-shape.png); --fit: 82%"></a>
     <a href="#way" title="WAY" aria-label="WAY" style="--shape: url(/way/mark.svg); --fit: 82%"></a>
     <a href="#hew" title="Hew" aria-label="Hew" style="--shape: url(/hew/icon-shape.svg); --fit: 72%"></a>
@@ -1374,7 +1410,7 @@
     closing.t = t;
     var p = clamp(t / RISE, 0, 1);
     tiles.forEach(function (tile, i) {
-      var q = ease((p - i * 0.07) / (1 - 5 * 0.07)), a = closing.from[i], b = closing.to[i], small = a.w / b.w;
+      var q = ease((p - i * 0.07) / (1 - (tiles.length - 1) * 0.07)), a = closing.from[i], b = closing.to[i], small = a.w / b.w;
       tile.style.transform = 'translate3d(' + ((a.cx - b.cx) * (1 - q)).toFixed(1) + 'px,' + ((a.cy - b.cy) * (1 - q)).toFixed(1) + 'px,0) scale(' + (small + (1 - small) * q).toFixed(4) + ')';
       tile.style.setProperty('--mono', (1 - ease((q - 0.25) / 0.45)).toFixed(3));      // one colour at first, then its own colours
       tile.style.setProperty('--dim', (DIM + (1 - DIM) * ease(q / 0.2)).toFixed(3));   // as faint as it was in the footer, then solid
