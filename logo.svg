@@ -147,18 +147,30 @@
 <path d="M202 341L202 344L232 344L232 314L229 314A27 27 0 0 1 202 341Z" fill="white"/>
 </g>
 <g id="glyph-t">
-<rect x="-18" y="-16" width="309" height="80" rx="27" fill="white"/>
-<rect x="96.5" y="-16" width="80" height="426" rx="27" fill="white"/>
-<rect x="-16" y="-14" width="305" height="76" rx="25" fill="black"/>
-<rect x="98.5" y="-14" width="76" height="422" rx="25" fill="black"/>
-<path d="M69.5 64L69.5 61L99.5 61L99.5 91L96.5 91A27 27 0 0 0 69.5 64Z" fill="black"/>
-<path d="M97.5 91A28 28 0 0 0 69.5 63" stroke="white" stroke-width="2" stroke-linecap="square"/>
-<path d="M203.5 64L203.5 61L173.5 61L173.5 91L176.5 91A27 27 0 0 1 203.5 64Z" fill="black"/>
-<path d="M175.5 91A28 28 0 0 1 203.5 63" stroke="white" stroke-width="2" stroke-linecap="square"/>
-<rect x="0" y="0" width="309" height="80" rx="27" fill="white"/>
-<rect x="114.5" y="0" width="80" height="421" rx="27" fill="white"/>
-<path d="M87.5 80L87.5 77L117.5 77L117.5 107L114.5 107A27 27 0 0 0 87.5 80Z" fill="white"/>
-<path d="M221.5 80L221.5 77L191.5 77L191.5 107L194.5 107A27 27 0 0 1 221.5 80Z" fill="white"/>
+<rect x="-18" y="89" width="280" height="80" rx="27" fill="white"/>
+<rect x="82" y="-16" width="80" height="421" rx="27" fill="white"/>
+<rect x="82" y="325" width="209" height="80" rx="27" fill="white"/>
+<rect x="-16" y="91" width="276" height="76" rx="25" fill="black"/>
+<rect x="84" y="-14" width="76" height="417" rx="25" fill="black"/>
+<rect x="84" y="327" width="205" height="76" rx="25" fill="black"/>
+<path d="M55 89L55 92L85 92L85 62L82 62A27 27 0 0 1 55 89Z" fill="black"/>
+<path d="M83 62A28 28 0 0 1 55 90" stroke="white" stroke-width="2" stroke-linecap="square"/>
+<path d="M189 89L189 92L159 92L159 62L162 62A27 27 0 0 0 189 89Z" fill="black"/>
+<path d="M161 62A28 28 0 0 0 189 90" stroke="white" stroke-width="2" stroke-linecap="square"/>
+<path d="M55 169L55 166L85 166L85 196L82 196A27 27 0 0 0 55 169Z" fill="black"/>
+<path d="M83 196A28 28 0 0 0 55 168" stroke="white" stroke-width="2" stroke-linecap="square"/>
+<path d="M189 169L189 166L159 166L159 196L162 196A27 27 0 0 1 189 169Z" fill="black"/>
+<path d="M161 196A28 28 0 0 1 189 168" stroke="white" stroke-width="2" stroke-linecap="square"/>
+<path d="M189 325L189 328L159 328L159 298L162 298A27 27 0 0 0 189 325Z" fill="black"/>
+<path d="M161 298A28 28 0 0 0 189 326" stroke="white" stroke-width="2" stroke-linecap="square"/>
+<rect x="0" y="105" width="280" height="80" rx="27" fill="white"/>
+<rect x="100" y="0" width="80" height="421" rx="27" fill="white"/>
+<rect x="100" y="341" width="209" height="80" rx="27" fill="white"/>
+<path d="M73 105L73 108L103 108L103 78L100 78A27 27 0 0 1 73 105Z" fill="white"/>
+<path d="M207 105L207 108L177 108L177 78L180 78A27 27 0 0 0 207 105Z" fill="white"/>
+<path d="M73 185L73 182L103 182L103 212L100 212A27 27 0 0 0 73 185Z" fill="white"/>
+<path d="M207 185L207 182L177 182L177 212L180 212A27 27 0 0 1 207 185Z" fill="white"/>
+<path d="M207 341L207 344L177 344L177 314L180 314A27 27 0 0 0 207 341Z" fill="white"/>
 </g>
 <g id="glyph-u">
 <rect x="-18" y="-16" width="80" height="421" rx="27" fill="white"/>

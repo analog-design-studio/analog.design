@@ -8,11 +8,11 @@
 <script>
   // GitHub shows this page for any address that has no file, and its addresses are case-sensitive.
   // So before anything is shown, this checks whether the address is one of the project folders spelled
-  // another way (/WAY/, /lodge, /Summed/#terms, /Roam/privacy) and, if it is, goes straight to the
+  // another way (/WAY/, /lodge, /spell, /Summed/#terms, /Roam/privacy) and, if it is, goes straight to the
   // real one, keeping whatever came after the folder's name.
   // WAY 1.2 opens analog.design/WAY/ in capitals. The page lives in /way/, and this is what gets it there.
   // Add new project folders to the list, spelled exactly as the folder is.
-  var folders = ['golfa', 'roam', 'way', 'hew', 'LODGE', 'Summed'];
+  var folders = ['golfa', 'roam', 'way', 'hew', 'LODGE', 'Summed', 'Spell'];
   var parts = location.pathname.split('/'), first = parts[1] || '';
   for (var i = 0; i < folders.length; i++) {
     if (folders[i].toLowerCase() === first.toLowerCase() && folders[i] !== first) {
@@ -37,7 +37,7 @@
 <main>
   <p>Nothing at this address. <a href="/">Back to the studio</a>.</p>
   <!-- without scripts the check above cannot run, so the app pages are listed instead -->
-  <noscript><p>Or go to <a href="/roam/">roam</a>, <a href="/way/">WAY</a>, <a href="/hew/">Hew</a>, <a href="/LODGE/">LODGE</a> or <a href="/Summed/">Summed</a>.</p></noscript>
+  <noscript><p>Or go to <a href="/roam/">roam</a>, <a href="/way/">WAY</a>, <a href="/hew/">Hew</a>, <a href="/LODGE/">LODGE</a>, <a href="/Summed/">Summed</a> or <a href="/Spell/">Spell</a>.</p></noscript>
 </main>
 <footer>
   <a class="wordmark" href="/" aria-label="analog design studio, home"><img src="/logo.svg" alt="analog design studio"></a>

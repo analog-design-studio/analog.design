@@ -23,6 +23,9 @@
        --in   0 to 1   how far it has arrived
        --out  0 to 1   how far it has left
        --u   -1 to 1   steady drift from arrival to departure
+     --in and --out start and finish gently. Two more, --arrive and --leave, are
+     the same pair kept exactly in step with the scrolling, for pieces that count
+     something out as you scroll (Spell's headlines arrive a letter at a time).
 
      Three things float above everything: the letters down the right side
      (they wait until the opening has played, then come up with the first
@@ -39,14 +42,16 @@
      right: Support, Privacy, Terms, then the App Store button, or
      "coming soon" for an app that is not in the App Store yet. No logo is
      there when its section arrives: each one starts large in the middle
-     of the section and shrinks into the corner as you scroll.
+     of the section and shrinks into the corner as you scroll. (Spell's is
+     the one exception: its name is spelled out in the corner, letter by
+     letter.)
 
      Capitals follow each brand: roam is all lowercase, WAY and LODGE are
-     all capitals, Hew and Summed are written normally. For roam, WAY and
-     LODGE the styles enforce this (text-transform), so text typed either
+     all capitals, Hew, Summed and Spell are written normally. For roam, WAY
+     and LODGE the styles enforce this (text-transform), so text typed either
      way shows correctly.
 
-     The apps run in batch order: roam, WAY, Hew, then LODGE, then Summed.
+     The apps run in batch order: roam, WAY, Hew, then LODGE, Summed, Spell.
 
      golfa.. is hidden for now. Nothing of it has been deleted: its section,
      its logo in the footer and its tile in the closing grid are still in
@@ -69,6 +74,12 @@
     --vh: 100vh;
     --avail: calc(var(--vh) - var(--top) - var(--foot) - var(--headroom));   /* height left for a section's content */
     --m: 1;                                           /* drift and tilt: 1 = full, 0 = none */
+    /* THE STUDIO'S COLOUR. This one value is the ground of the opening screen and the colour of the studio
+       logo's letters: the big ones that open the page, and the boxed logo they gather into. It is white.
+       (Burnt orange, #CC5500, was tried for a morning on 16 December 2026.) To try a colour, change it
+       here, and in the two files the other pages use: logo.svg, the boxed logo, and favicon.svg, the tab
+       icon. The README says how. */
+    --analog: #FFFFFF;
   }
   @supports (height: 100svh) { :root { --vh: 100svh; } }
   @media (prefers-reduced-motion: reduce) { :root { --m: 0; } }
@@ -79,6 +90,7 @@
 
   /* ---- sections and their sticky stages ------------------------------ */
   .cover, .outro { --bg: #fff; --ink: #000; }
+  .cover { --bg: var(--analog); }
   .app { position: relative; height: calc((var(--len) + 1) * 100vh); background: var(--bg); color: var(--ink); }
   .stage { position: sticky; top: 0; height: var(--vh); overflow: hidden; }
   .stage canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; }
@@ -99,7 +111,7 @@
   .soon { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; padding: 11px 16px; border: 1px solid currentColor; border-radius: 99px; white-space: nowrap; }
 
   /* a "beat" is one moment in a section: some words, usually with a phone beside them */
-  [data-at] { --on: 1; --in: 1; --out: 0; --u: 0; --r: 0; }
+  [data-at] { --on: 1; --in: 1; --out: 0; --u: 0; --r: 0; --arrive: 1; --leave: 0; }
   .beat { position: absolute; top: var(--headroom); left: 0; right: 0; bottom: 0; }
   .solo { display: flex; align-items: center; }
   .duo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 4vw; align-items: center; }
@@ -300,10 +312,27 @@
     --meet: calc(var(--near) * var(--near) * (3 - 2 * var(--near)));
     transform: translate3d(calc((1 - var(--meet)) * var(--h) * -1.2148), 0, 0);      /* 1.2148: the antlers' width and the gap after them, in logo heights */
   }
-  .lodge .words h2 { text-transform: uppercase; letter-spacing: 0; color: var(--hero); font-size: clamp(32px, 4.6vw, 82px); line-height: 0.98; }
+  .lodge .words h2 { text-transform: uppercase; letter-spacing: 0; color: var(--hero); font-size: clamp(32px, min(4.6vw, 8.4vh), 82px); line-height: 0.98; }      /* min(): a short, wide window gets smaller headlines, so a passage still clears the footer */
+  .lodge .store { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; }
   .lodge .solo .words { max-width: 46em; }
   .lodge .words p { font-size: clamp(14px, 0.6vw + 10px, 22px); letter-spacing: 0.04em; line-height: 1.5; }
   .lodge .slot { color: var(--leather); opacity: var(--on); }
+  /* LODGE's phones, from its App Store artwork. They are black, with dark screens, on a ground that is nearly
+     black, so each has a faint warm light behind it, as the artwork's ground has. They come up from behind
+     the footer leaning a little, and straighten as they pass.
+     One phone on its own (.phone), or two side by side (.pair), each leaning its own way and rising at its
+     own speed. A pair has two headlines, set as the phones are: the first for the left phone, and the
+     second, a step to the right and lower, for the right one. */
+  .lodge .words h2 + h2 { margin-left: 1.15em; }
+  .lodge .visual { position: relative; }
+  .lodge .visual::before { content: ""; position: absolute; top: 4%; bottom: 4%; left: 0; right: 0; background: radial-gradient(closest-side, rgba(164, 114, 63, 0.34), rgba(164, 114, 63, 0)); opacity: var(--on); pointer-events: none; }
+  .lodge .phone { position: relative; }      /* in front of the light */
+  .lodge .phone, .pair img { opacity: var(--on); }
+  .lodge .phone { transform: translate3d(0, calc((1 - var(--in)) * 70vh + var(--u) * -4vh * var(--m)), 0) rotate(calc(3deg + var(--u) * -3deg * var(--m))); }
+  .pair { position: relative; width: 100%; max-width: calc(var(--avail) * 0.96 / 1.1); aspect-ratio: 1 / 1.1; }      /* as tall as the room allows, and never wider than its column */
+  .pair img { position: absolute; height: 82%; width: auto; }
+  .pair img:nth-child(1) { left: 4%; top: 0; transform: translate3d(0, calc((1 - var(--in)) * 60vh + var(--u) * -5vh * var(--m)), 0) rotate(calc(-5deg + var(--u) * 4deg * var(--m))); }
+  .pair img:nth-child(2) { right: 4%; bottom: 0; transform: translate3d(0, calc((1 - var(--in)) * 95vh + var(--u) * -11vh * var(--m)), 0) rotate(calc(4deg + var(--u) * -6deg * var(--m))); }
   /* LODGE's opening. A buck looks straight at you. His antlers turn LODGE white, he sinks back into the
      dark, and the antlers shrink up into the logo at the top left, where the word LODGE slides over to
      make room for them. The two moments, in screens scrolled since the section took over: */
@@ -391,6 +420,172 @@
       rotate(calc((1 - var(--in)) * 9deg - var(--out) * 12deg)) scale(calc(1 - var(--out) * 0.2));
   }
 
+  /* ================================ Spell ================================ */
+  /* Spell is capitalised normally. Its type is the app's: the system face in its lightest weights.
+     The whole section plays over the storm from the app's icon, which fills the screen. It opens on the
+     storm alone. On the first scroll the icon's window of blue sky forms on the right, under where the
+     menu and button will be; then the word Spell is spelled out, a letter at a time, in the top left
+     corner, and the menu and button arrive at the top right. All of them stay for the rest of the
+     section, while the phones come and go to the left of the window, each with its headline raining in
+     beside it.
+
+     How the window and the phones share the screen (on anything wider than a phone; a phone has its own
+     arrangement, further down):
+       --pane       the window's size. (15% larger since 16 December 2026: the numbers were 104px, 24vh,
+                    15vw and 248px.) It is never taller than the phone beside it.
+       --hang       where under the menu and button the window hangs: 0.5 is the middle of that line,
+                    1 would bring its right side level with the button's, 0 its left side with the menu's
+       --pane-top   the window's top, measured from the top of the clear area: level with the top of the
+                    phone and of its headline
+       --nav        about how wide the menu and button are together, and --nav-foot, about where they end,
+                    measured from the top of the clear area. Each is the styles' own gaps plus the width of
+                    the words themselves (402px for all of them on one line, give or take a few px from
+                    one typeface to another). They are only used to work out the room around the window;
+                    the window itself is centred on the real line, whatever its width. If the button's
+                    words change, change the 402.
+       --aside      from the window's left side to the right-hand edge of the clear area: the room the
+                    phones leave to it
+       --air        the least space kept on each side of a phone and its headline
+       --ph         the phone's height: as tall as the room under the header allows, and no wider, with its
+                    headline (0.81 of the phone's height), than the room to the left of the window
+       --float      how far a phone and its headline drift upward while they are on screen: not at all
+                    here, so that their tops stay level with the window's */
+  .spell {
+    --bg: #060B19; --ink: #FFFFFF;
+    --word: clamp(44px, 5.4vw, 88px);                   /* the size of the word Spell */
+    --pane: min(clamp(120px, min(27.6vh, 17.25vw), 285px), calc(var(--avail) * 0.96));
+    --hang: 0.5;
+    --pane-top: calc(var(--headroom) + (var(--avail) - var(--ph)) / 2);
+    --nav: calc(402px + 2 * clamp(12px, 1.6vw, 26px) + clamp(14px, 1.8vw, 30px));
+    --nav-foot: calc(max(0px, var(--word) * 0.43 - 22px) + 45px);
+    --aside: calc(var(--nav) - (var(--nav) - var(--pane)) * var(--hang));
+    --air: clamp(24px, 3.6vw, 56px);
+    --ph: min(calc(var(--avail) * 0.96), calc((100vw - var(--gutter) - var(--side) - var(--aside) - var(--air) * 2) / 0.81));
+    --float: 0px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 300;
+    text-shadow: 0 0 16px rgba(3, 8, 20, 0.5);          /* as in the app: type on a sky has a soft dark halo */
+  }
+  /* The storm is a square picture, larger than the screen. On a wide screen it spans the width; on a tall
+     one, the height, and shows the side with the lightning, as the App Store artwork does. It drifts
+     slowly upward the whole time the section is on screen (--drift runs from 0 to 1 across the section).
+     The picture comes in three sizes (see the <img>), and each screen takes the one it needs to be sharp.
+     Over it lie two soft shades, like the dark corners of a photograph: one at the foot of the screen, which
+     keeps the footer readable over the bright parts of the cloud, and one in the top left corner, behind the
+     word Spell. Everything else in the section sits above them. */
+  .spell .stage { --drift: clamp(0, calc((var(--s, 0) + 1) / (var(--len) + 2)), 1); }
+  .storm {
+    position: absolute; z-index: 0; top: 0; left: 0; max-width: none;
+    --side: max(100vw, calc(var(--vh) * 1.22));
+    width: var(--side); height: var(--side);
+    transform: translate3d(calc((100vw - var(--side)) * 0.06), calc((var(--vh) - var(--side)) * (0.5 + var(--drift) * 0.4 * var(--m))), 0);
+  }
+  .spell .stage::after {
+    content: ""; position: absolute; z-index: 1; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none;
+    background: linear-gradient(rgba(6, 11, 25, 0) calc(100% - var(--foot) - 18vh), rgba(6, 11, 25, 0.8) calc(100% - var(--foot) * 0.36), rgba(6, 11, 25, 0.9)),
+                radial-gradient(ellipse 58% 62% at 0 0, rgba(6, 11, 25, 0.6), rgba(6, 11, 25, 0) 72%);
+  }
+  .spell .safe { z-index: 2; }
+  /* While there is a passage to read (the two .solo moments) the storm dims behind it, most on the left where
+     the words are, as the app itself dims its skies behind anything with a lot to read. */
+  .spell .solo::before { content: ""; position: absolute; z-index: -1; top: -100vh; bottom: -100vh; left: -100vw; right: -100vw; background: linear-gradient(90deg, rgba(6, 11, 25, 0.74), rgba(6, 11, 25, 0.6) 55%, rgba(6, 11, 25, 0.2)); opacity: var(--on); pointer-events: none; }
+  /* The window: a square of the app's clear-day sky with rounded corners and a fine bright edge, as in the
+     icon. It forms out of the storm: soft and a little small, then sharp. The sky in it drifts as you
+     scroll, as a sky seen through a real window would. (sky.webp is taller than the window; the icon's own
+     view is the middle of it.)
+     It hangs from the menu and button (.hang is their box, and the window is inside it), so "left" below
+     is measured across that line: with --hang at 0.5, the window's middle is under the line's middle.
+     (z-index -1: it is drawn behind the word, the menu and the button, whose header it shares, so that
+     its soft shadow never falls across them; it is still in front of the storm and the phones.) */
+  .hang { position: relative; }
+  .pane {
+    position: absolute; z-index: -1; top: var(--pane-top); left: calc((100% - var(--pane)) * var(--hang)); width: var(--pane); height: var(--pane); border-radius: 21.6%; overflow: hidden; isolation: isolate;
+    opacity: var(--in);
+    transform: scale(calc(0.88 + var(--in) * 0.12));
+    filter: blur(calc((1 - var(--in)) * 16px));
+    box-shadow: 0 16px 48px rgba(2, 6, 16, 0.45);
+  }
+  .pane.settled { filter: none; }
+  .pane img { position: absolute; left: 0; top: -32.61%; width: 100%; height: 165.22%; transform: translate3d(0, calc((0.5 - var(--drift)) * 14% * var(--m)), 0); }
+  .pane::after { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.38), inset 0 1.5px 1px rgba(255, 255, 255, 0.6), inset 0 -6px 10px rgba(20, 60, 110, 0.18); }
+  /* header: the word at the top left; the menu and the button at the top right, with the window under them */
+  .spell .head { opacity: 1; }
+  .spell .mark { font-weight: 200; font-size: var(--word); line-height: 0.86; letter-spacing: -0.03em; white-space: nowrap; }
+  /* the word is spelled out: each letter arrives in turn, soft at first (--i is the letter's place in the word) */
+  .spell .mark span { display: inline-block; --lit: clamp(0, calc(var(--in) * 7 - var(--i)), 1); opacity: var(--lit); transform: translate3d(0, calc((1 - var(--lit)) * 0.16em * var(--m)), 0); filter: blur(calc((1 - var(--lit)) * 8px)); }
+  .spell .head.settled .mark span { filter: none; }
+  .spell .cta { margin-top: max(0px, calc(var(--word) * 0.43 - 22px)); }      /* the button's middle is level with the word's */
+  .spell .links, .spell .store { opacity: var(--on); }
+  .spell .links a { letter-spacing: 0.03em; }
+  .spell .store { border-radius: 99px; font-weight: 600; text-shadow: none; }
+  .spell .store:hover { opacity: calc(var(--on) * 0.85); }
+  /* the version, as on the artwork's cover: light, at the bottom left, while the cover is on screen */
+  .edition { position: absolute; left: 0; bottom: 3vh; font-weight: 200; font-size: clamp(40px, 6.2vw, 104px); line-height: 1; letter-spacing: -0.03em; opacity: var(--on); filter: blur(calc((1 - var(--on)) * 10px)); }
+  .edition.settled { filter: none; }
+  .spell .eyebrow { font-weight: 400; letter-spacing: 0.18em; }
+  .spell .words h2 { font-weight: 200; letter-spacing: -0.025em; line-height: 1.04; font-size: clamp(34px, min(4.8vw, 9vh), 88px); }
+  .spell .solo .words h2 { font-size: clamp(25px, min(3.3vw, 5.6vh), 60px); line-height: 1.12; max-width: 19em; }
+  .spell .words p { max-width: 32em; }
+  .spell .solo .words { max-width: calc(100% - var(--aside) - var(--air)); }      /* the two passages of reading text stop short of the window */
+
+  /* The phones and their headlines, set as Spell's Instagram artwork sets them: the phone on the left, and
+     its headline written down beside it, a word to a column. The pair sits in the middle of the room to
+     the left of the window (the padding keeps the window's room, --aside, out of it), and stays still
+     once it is in place, so that its top, the headline's and the window's make one line. (Where the
+     window is not beside it, on a phone or an upright tablet, it drifts up a little, --float, as it did.)
+     --ph (set on .spell, above) is the phone's height; the headline's size and spacing are all shares of
+     it, so the pair keeps its proportions. */
+  .beside {
+    display: flex; align-items: center; justify-content: center; padding-right: var(--aside);
+    transform: translate3d(0, calc(var(--u) * -1 * var(--float) * var(--m)), 0);
+  }
+  /* Each phone forms out of the weather, small and soft, comes forward and sharpens, then carries on toward
+     you and is gone as the next one forms. It is in place two fifths of the way through its arrival; the
+     rest of the arrival belongs to the headline. (--near: how far it has come. --clear: how sharp it is.) */
+  .spell .phone {
+    flex: none; height: var(--ph);
+    --step: clamp(0, calc(var(--arrive) / 0.4), 1);
+    --near: calc(var(--step) * var(--step) * (3 - 2 * var(--step)));
+    --clear: calc(var(--near) * (1 - var(--out)));
+    opacity: var(--clear);
+    transform: translate3d(0, calc(((1 - var(--near)) * 5vh - var(--out) * 3vh) * var(--m)), 0) scale(calc(0.84 + var(--near) * 0.16 + var(--out) * 0.12));
+    filter: blur(calc((1 - var(--clear)) * 18px)) drop-shadow(0 28px 44px rgba(2, 6, 16, 0.5));
+  }
+  .spell .settled .phone { filter: drop-shadow(0 28px 44px rgba(2, 6, 16, 0.5)); }
+  /* The headline: three columns of letters, level with the top of the phone. The letters rain in as you
+     scroll: each drops into its place from just above, one after another down its column, and the next
+     column starts before the one before it has finished. On the way out they fall away the same way.
+       --c   which column a letter is in (0, 1, 2)       --j   its place down the column (0 at the top)
+       --a   0 to 1: how far it has arrived               --z   0 to 1: how far it has gone
+     Timing, in letters: a column starts 4.2 letters after the one before it; a letter takes as long to land
+     as three letters take to start; and the first letter waits until the phone is nearly in place (the
+     0.22). 26.2 fits the longest headline, Customize Your Conditions, exactly into its arrival. */
+  .rain {
+    height: var(--ph); margin: calc(var(--ph) * -0.006) 0 0 calc(var(--ph) * 0.036);
+    display: flex; align-items: flex-start;
+    font-size: calc(var(--ph) * 0.079); font-weight: 200; line-height: 0.871; letter-spacing: 0;
+  }
+  /* The capitals' tops are level with the top of the phone. Browsers that can trim a line to its capitals
+     do it exactly; in the rest, the small lift above (the -0.006) does it for the iPhone's and Mac's typeface. */
+  @supports (text-box: trim-both cap alphabetic) {
+    .rain { margin-top: 0; }
+    .rain i { text-box: trim-both cap alphabetic; }
+  }
+  .rain .col { display: block; width: 1.266em; text-align: center; --c: 0; }
+  .rain .col ~ .col { --c: 1; }
+  .rain .col ~ .col ~ .col { --c: 2; }
+  .rain i {
+    display: block; height: 0.871em; font-style: normal; transform-origin: 50% 100%; --j: 0;
+    --a: clamp(0, calc(((var(--arrive) - 0.22) * 26.2 - var(--c) * 4.2 - var(--j)) / 3), 1);
+    --z: clamp(0, calc((var(--leave) - (var(--c) * 4.2 + var(--j)) * 0.012) * 3.4), 1);
+    opacity: calc(min(1, var(--a) * 1.6) * (1 - var(--z)));
+    transform: translate3d(0, calc((var(--z) * var(--z) - (1 - var(--a)) * (1 - var(--a))) * 1.2em * var(--m)), 0) scaleY(calc(1 + (1 - var(--a) + var(--z)) * 0.28 * var(--m)));
+  }
+  .rain i:nth-child(2) { --j: 1; } .rain i:nth-child(3) { --j: 2; } .rain i:nth-child(4) { --j: 3; } .rain i:nth-child(5) { --j: 4; } .rain i:nth-child(6) { --j: 5; } .rain i:nth-child(7) { --j: 6; }
+  .rain i:nth-child(8) { --j: 7; } .rain i:nth-child(9) { --j: 8; } .rain i:nth-child(10) { --j: 9; } .rain i:nth-child(11) { --j: 10; } .rain i:nth-child(12) { --j: 11; }
+  /* each headline is in the page twice: as letters (above), and once whole, for screen readers and search.
+     The whole one is there but takes no room and is not seen. */
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
   /* ---- floating above everything: the letters down the right side ---- */
   .light {
     position: fixed; z-index: 21; top: var(--top); right: var(--gutter); width: var(--letter);
@@ -417,20 +612,43 @@
      fine white outlines, once the black plate is behind it. --formed (0 to 1) fades the second one in. */
   .studio-logo .lines { opacity: var(--formed, 1); }
   .studio-logo.plain .lines { display: none; }
+  .studio-logo { color: var(--analog); }      /* the letters are drawn in "currentColor": whatever colour is set here */
   .no-js .studio-logo { display: none; }
   .tagline { flex: none; width: min(13em, 24vw); font-size: clamp(14px, 0.6vw + 11px, 22px); line-height: 1.25; }
   /* the app logos, in one colour that follows the section behind them; tap one to jump to its section.
-     One column for each logo, however many there are; --most is the largest a logo is drawn. */
-  .dock { --most: calc(var(--studio) * 0.9); flex: 1; min-width: 0; margin-left: clamp(0px, 2vw, 40px); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, var(--most)); gap: clamp(8px, 1.6vw, 28px); align-items: end; }
+     One column for each logo, however many there are; --most is the largest a logo is drawn.
+     (.tray is the room they stand in; the legal line, further down, shares it.) */
+  .tray { position: relative; flex: 1; min-width: 0; --inset: clamp(0px, 2vw, 40px); margin-left: var(--inset); }      /* --inset: a little extra room between the tagline and the logos */
+  .dock { --most: calc(var(--studio) * 0.9); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, var(--most)); gap: clamp(8px, 1.6vw, 28px); align-items: end; }
   .dock a {
     display: block; aspect-ratio: 1 / 1; max-height: var(--studio);
     padding: calc((100% - var(--fit, 84%)) / 2);        /* --fit: how much of its square each logo fills */
     color: inherit; background-color: currentColor;
     -webkit-mask: var(--shape) center / contain no-repeat content-box; mask: var(--shape) center / contain no-repeat content-box;
     opacity: 0.34; transition: opacity 0.25s;
+    transform: translateX(calc(var(--tuck, 0%) * -1));  /* --tuck: how far left of its place a logo is drawn, as a share of its own width */
   }
   .dock a:hover, .dock a:focus-visible, .dock a.on { opacity: 1; outline: none; }
   .lifted .dock a { opacity: 0; pointer-events: none; transition: none; }      /* during the closing grid the logos are up there instead */
+  /* The studio's legal name and the year it was formed, on one line: the tagline's typeface a third smaller,
+     in grey, in the middle of the footer, under the middle of the closing grid. It is not there until the very end of
+     the page (part 2 of the script fades it in over the last stretch of scrolling).
+       font-size   the tagline's own size, times 0.67 (and never under 10px, which only matters on phones)
+       color       black at 55%: the last number is how solid the grey is
+       bottom      a small lift, so it sits on the same line as the tagline's last line
+     Centring it takes a little arithmetic, because it lives in the app logos' room (.tray), which starts
+     after the tagline. This box starts one ordinary footer gap after the tagline (the room's left edge,
+     less the room's --inset) and is just wide enough that its own middle is the middle of the clear part
+     of the screen, and the words sit in the middle of the box. In a window too narrow for that, the box
+     comes out narrower than the words, and they start at its left edge instead: as near the middle as
+     they can be while keeping that gap from the tagline. */
+  .legal {
+    position: absolute; left: calc(var(--inset) * -1); bottom: 0.15em; display: flex;
+    width: max(0px, calc(200% - (100vw - var(--gutter) - var(--side)) + var(--inset) * 2));
+    font-size: max(10px, calc(clamp(14px, 0.6vw + 11px, 22px) * 0.67)); line-height: 1.25; color: rgba(0, 0, 0, 0.55);
+    opacity: 0; visibility: hidden;
+  }
+  .legal span { flex: none; margin: 0 auto; text-align: center; white-space: nowrap; }
 
   /* ---- the closing grid: the same logos, grown to fill the screen -----
      Three logos to a row: six columns, and each logo takes two. Six logos fill both rows. With five, the
@@ -455,6 +673,7 @@
     .roam .cta, .way .cta, .hew .cta, .lodge .cta { display: contents; }
     .roam .links, .lodge .links { gap: 10px; }
     .lodge .links a { font-size: 11px; }
+    .lodge .store { padding: 11px 12px; font-size: min(13px, calc((100vw - 140px) * 0.0529)); }      /* its long line shrinks to fit the narrowest phones */
     .way .mark { width: 40px; height: 40px; }
     .links { gap: 12px; }
     .links a { font-size: 12px; }
@@ -478,7 +697,9 @@
     .phone { height: calc(var(--avail) * 0.6); }
     .roam .phone { height: calc(var(--avail) * 0.74); }
     .lodge .mark { --h: 26px; }
+    .lodge .words h2 { font-size: clamp(24px, 8.2vw, 32px); overflow-wrap: break-word; }      /* its longest word has to fit the narrowest phone */
     .slots { height: calc(var(--avail) * 0.6); }
+    .pair { max-width: calc(var(--avail) * 0.6 / 1.1); }
     .golfer, .wheel { height: calc(var(--avail) * 0.46); }
     .solo { align-items: flex-start; padding-top: 4vh; }
     .way .solo .words h2 { font-size: clamp(22px, 6.6vw, 30px); }
@@ -498,14 +719,65 @@
     .say { font-size: var(--say); }
     .say.for-left, .say.for-top, .say.tagline-stack { left: auto; right: 0; top: auto; bottom: 1vh; margin: 0; text-align: right; }
     .say.for-bottom { top: var(--headroom); }
+    /* Spell: on a phone there is no room for the window beside the phones, so it keeps the top right
+       corner, smaller. The word stands beside it with the menu under the word, level with the window's
+       foot, and the button has the line below them both. That makes Spell's header taller than the
+       others', so its section keeps its own --headroom (and --avail, which is worked out from it). The
+       phone and its headline have the whole width under the header. Type this small is a step heavier. */
+    .spell {
+      --pane: clamp(76px, 22vw, 92px); --pane-top: 0px; --aside: 0px; --float: 1.5vh; --word: 42px;
+      --headroom: calc(var(--pane) + 60px); --avail: calc(var(--vh) - var(--top) - var(--foot) - var(--headroom));
+      --ph: min(calc(var(--avail) * 0.96), calc((100vw - var(--gutter) - var(--side)) / 0.86));      /* 0.86: the pair is 0.81 of the phone's height wide, and keeps a little air at each side */
+    }
+    .spell .head { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--pane) auto; gap: 10px 0; justify-items: start; }
+    .spell .hang, .spell .cta { display: contents; }      /* the menu and the button take their places in the header's own rows */
+    .pane { left: auto; right: 0; }                       /* the corner */
+    .spell .solo .words { max-width: none; }
+    .spell .mark, .spell .links { grid-area: 1 / 1; }      /* both in the first row: the word at its top, the menu at its foot */
+    .spell .links { align-self: end; max-width: calc(100% - var(--pane) - 12px); flex-wrap: wrap; gap: 2px 12px; }      /* on the narrowest phones the menu takes two lines */
+    .spell .store { grid-area: 2 / 1; }
+    .spell .mark, .spell .words h2, .rain, .edition { font-weight: 300; }
+    .spell .solo .words h2 { font-size: clamp(19px, 6.2vw, 25px); }
     /* footer: the app logos get their own row above the studio logo and line */
     .base { flex-wrap: wrap; align-content: flex-end; padding-bottom: 28px; row-gap: 14px; }
-    .dock { order: -1; flex-basis: 100%; margin: 0; gap: 10px; }
+    .tray { order: -1; flex-basis: 100%; --inset: 0px; }
+    .dock { gap: 10px; }
     /* the closing grid: two logos to a row (four columns, each logo takes two); a fifth sits alone in the middle of the last row */
     .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
     .grid a:nth-of-type(4):nth-last-of-type(2) { grid-column: span 2; }
     .grid a:nth-of-type(5):last-of-type { grid-column: 2 / span 2; }
     .tagline { flex: 1; width: auto; font-size: 13px; }
+    .legal { font-size: 10px; }      /* in the app logos' row, above the studio logo. (A third off the tagline's 13 would be under 9: too small to read.) */
+  }
+
+  /* ---- windows up to 1000 wide: LODGE's and Spell's menus sit above their buttons, so both fit beside the logo ---- */
+  @media (min-width: 761px) and (max-width: 1000px) {
+    .lodge .cta, .spell .cta { flex-direction: column; align-items: flex-end; gap: 10px; }
+    .spell .cta { margin-top: 0; }
+    .spell { --nav: 254px; --nav-foot: 72px; }      /* which makes Spell's menu and button as wide as the button alone, and two lines tall */
+  }
+
+  /* ---- upright windows (an iPad held upright): there is more height than width here, so Spell's window
+          sits just under the menu and button and each phone, with its headline, starts below the window
+          and has the whole width (on a wide screen the two stand side by side) ---- */
+  @media (min-width: 761px) and (max-aspect-ratio: 9/10) {
+    .spell {
+      --pane: clamp(120px, min(27.6vh, 17.25vw), 285px);
+      --pane-top: calc(var(--nav-foot) + clamp(16px, 2.4vh, 30px));
+      --aside: 0px; --float: 1.5vh;
+      --headroom: calc(var(--pane-top) + var(--pane) + clamp(18px, 2.8vh, 34px));
+      --avail: calc(var(--vh) - var(--top) - var(--foot) - var(--headroom));
+    }
+    .spell .solo .words { max-width: none; }
+  }
+
+  /* ---- upright tablets: LODGE's phones go under their headlines, as they do on a phone ---- */
+  @media (min-width: 761px) and (max-aspect-ratio: 5/6) {
+    .lodge .duo { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 2vh; align-items: start; }
+    .lodge .visual { align-items: flex-start; }
+    .lodge .visual > * { margin-top: auto; margin-bottom: auto; }
+    .lodge .phone { height: calc(var(--avail) * 0.62); }
+    .pair { max-width: calc(var(--avail) * 0.62 / 1.1); }
   }
 
   /* ---- short phones: a little less air, so the longest passages still clear the footer ---- */
@@ -516,6 +788,23 @@
     .way .words p, .summed .words p { line-height: 1.5; }
     .wheel { height: calc(var(--avail) * 0.36); }
     .summed .words p { font-size: 12px; }
+    .lodge .words h2 { font-size: 24px; }
+    .lodge .words p { font-size: 12px; line-height: 1.4; }
+    .spell { --pane: 72px; --word: 38px; --headroom: calc(var(--pane) + 54px); }      /* a smaller window and word: the height goes to the phones */
+    .spell .solo .words h2 { font-size: 19px; line-height: 1.14; }
+    .spell .words p { font-size: 13px; line-height: 1.4; }
+  }
+
+  /* ---- the shortest phones: two passages give their room to what is beside them (both are on the apps' own pages) ---- */
+  @media (max-width: 760px) and (max-height: 660px) {
+    .lodge .duo .words p { display: none; }
+    .spell .solo .eyebrow ~ p { display: none; }
+  }
+
+  /* ---- the narrowest phones: Spell's menu wraps to two lines beside the window, so the word is a little smaller ---- */
+  @media (max-width: 370px) {
+    .spell { --word: 34px; }
+    .spell .store { font-size: 12px; }
   }
 
   /* ---- without the script: everything simply sits in order down the page ---- */
@@ -529,24 +818,37 @@
   .no-js .deer { position: relative; height: 60vh; width: 48vh; margin: 8vh auto 0; }
   .no-js .buck { transform: none; filter: none; }
   .no-js .horns { display: none; }
+  .no-js .pair { height: auto; aspect-ratio: auto; display: flex; gap: 4vw; }
+  .no-js .pair img, .no-js .lodge .phone { position: static; transform: none; height: 50vh; }
   .no-js .wheel, .no-js .me { transform: none; }
   .no-js .way .mark { background: url(/way/mark.svg) center / contain no-repeat; }
   .no-js .hew .mark { color: inherit; }
   .no-js .hello { position: static; margin-top: 8vh; }
-  .no-js .lodge .mark .rack { background: url(/LODGE/horns-white.png) center / contain no-repeat; }
+  .no-js .lodge .mark .rack { background: url(/LODGE/horns-white.svg) center / contain no-repeat; }
   .no-js .lodge .mark .word { transform: none; }
   .no-js .golfer { transform: none; }
   .no-js .summed .mark { background: url(/Summed/icon.png) center / contain no-repeat; }
   .no-js .orb { display: block; margin: 8vh auto 0; }
   .no-js .peek, .no-js .peek img, .no-js .from-left img { width: auto; height: 50vh; position: static; transform: none; }
+  .no-js .spell { overflow: hidden; }
+  .no-js .storm { transform: none; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }      /* the storm heads the section and fades into its dark blue */
+  .no-js .spell .stage::after, .no-js .spell .solo::before { display: none; }
+  .no-js .spell .safe { position: relative; }      /* keeps the words above the storm */
+  .no-js .spell .head { padding-right: calc(var(--pane) + 24px); }
+  .no-js .spell .hang { position: static; }      /* the window goes back to the section's own top right corner */
+  .no-js .pane { top: calc(var(--top) + 8vh); left: auto; right: var(--side); }
+  .no-js .beside { padding-right: 0; }
+  .no-js .spell .solo .words { max-width: none; }
+  .no-js .edition { position: static; margin-top: 8vh; }
   .no-js canvas { display: none; }
   .no-js body { padding-bottom: var(--foot); }
 </style>
 </head>
 <body>
 
-<!-- The opening: a white screen that stays put while the studio logo's letters, which start
-     out filling it, gather into the logo at the bottom left. --len is how long that takes. -->
+<!-- The opening: a screen in the studio's colour (--analog, at the top of the styles) that stays put
+     while the studio logo's letters, which start out filling it, gather into the logo at the bottom
+     left. --len is how long that takes. -->
 <section class="app cover" id="top" data-ink="#000000" style="--len: 1.2">
   <div class="stage"></div>
 </section>
@@ -696,7 +998,7 @@
 
 <!-- ================================ Hew ================================
      data-band (here and on LODGE and Summed): the footer strip is a solid band of the section's
-     colour, so phones can rise from behind it. roam and WAY leave it see-through. -->
+     colour, so phones can rise from behind it. roam, WAY and Spell leave it see-through. -->
 <section class="app hew" id="hew" data-ink="#12130D" data-band style="--len: 6.65">
   <div class="stage">
     <div class="peek from-top" data-at="-0.2 1.2" data-fade="0.35 0.25"><img src="/hew/phones/intuitive-native-design.webp" alt="Hew on an iPhone, hanging upside down from the top of the screen"></div>
@@ -747,14 +1049,14 @@
 
 
 <!-- =============================== LODGE =============================== -->
-<section class="app lodge" id="lodge" data-ink="#F2EEE4" data-band style="--len: 5.2">
+<section class="app lodge" id="lodge" data-ink="#F2EEE4" data-band style="--len: 7.4">
   <div class="stage"><div class="safe">
     <header class="head" data-at="-0.45 99" data-fade="0.3">
       <!-- the antlers' place is empty at first: they arrive from the buck as you scroll -->
       <a class="mark" href="/LODGE/"><span class="rack"></span><span class="word">LODGE</span></a>
 <nav class="cta" aria-label="LODGE">
           <span class="links"><a href="/LODGE/#support">Support</a><a href="/LODGE/#privacy">Privacy</a><a href="/LODGE/#terms">Terms</a></span>
-          <span class="soon">Coming soon</span>
+          <a class="store" href="https://apps.apple.com/us/app/lodge-outside-memorialized/id6839411568">Download from the App Store</a>
         </nav>
     </header>
 
@@ -763,26 +1065,51 @@
          /LODGE/buck.webp and set --ax, --ay and --ah in .deer (in the styles) to where its antlers are. -->
     <div class="deer">
       <img class="buck" src="/LODGE/buck.webp" alt="A buck, head on, looking straight at you" data-at="-0.45 0.45" data-fade="0.3 0.8">
-      <img class="horns" src="/LODGE/horns-white.png" alt="" data-joins=".lodge .mark .rack" data-spot="0.5 0.5 1">
+      <img class="horns" src="/LODGE/horns-white.svg" alt="" data-joins=".lodge .mark .rack" data-spot="0.5 0.5 1">
     </div>
 
-    <div class="beat solo" data-at="2.0 2.9" data-fade="0.35 0.25">
+    <div class="beat solo" data-at="2.0 2.8" data-fade="0.35 0.25">
       <div class="words">
         <p class="eyebrow">LODGE for iPhone · iOS 17 and later</p>
         <h2>LODGE is a private logbook for fishing, hunting, foraging and trapping.</h2>
       </div>
     </div>
 
-    <div class="beat duo" data-at="3.4 4.0" data-fade="0.25">
+    <!-- The phones are cut from LODGE's App Store artwork, and the headlines are the artwork's own.
+         To change a picture, save the new one over the file in /LODGE/phones/ under the same name. -->
+    <div class="beat duo" data-at="3.3 3.7" data-fade="0.25">
       <div class="words">
+        <h2>Outside memorialized</h2>
         <p>Log each session: where you went, what you took, the gear you used and the story. Keep your spots on a private map, plan trips with your crew, track what rides in the truck, and ask your own logbook questions in plain words. No account. Your logbook is stored only on your iPhone.</p>
       </div>
-      <!-- No iPhone renderings for LODGE yet. Each empty outline below is a place for one:
-           replace a <div class="slot"></div> with <img class="phone" src="/LODGE/phones/NAME.webp" alt="…">. -->
-      <div class="visual"><div class="slots"><div class="slot"></div><div class="slot"></div></div></div>
+      <div class="visual"><img class="phone" src="/LODGE/phones/outside-memorialized.webp" alt="LODGE's Field: a session's photograph of a rocky shore at sunset, the count of Dungeness crab kept, and a line about the day"></div>
     </div>
 
-    <div class="beat solo" data-at="4.5 9" data-fade="0.25">
+    <div class="beat duo" data-at="4.2 4.6" data-fade="0.25">
+      <div class="words"><h2>Log your<br>sessions</h2><h2>Share your<br>trips</h2></div>
+      <div class="visual"><div class="pair">
+        <img src="/LODGE/phones/log-your-sessions.webp" alt="A session in LODGE: its photos, a rating, the story, the take and the gear used">
+        <img src="/LODGE/phones/share-your-trips.webp" alt="Sharing a trip from LODGE as one page for the crew">
+      </div></div>
+    </div>
+
+    <div class="beat duo" data-at="5.1 5.5" data-fade="0.25">
+      <div class="words"><h2>Save your<br>spots</h2><h2>Track your<br>harvest</h2></div>
+      <div class="visual"><div class="pair">
+        <img src="/LODGE/phones/save-your-spots.webp" alt="LODGE's Spots: your own places marked on a globe">
+        <img src="/LODGE/phones/track-your-harvest.webp" alt="LODGE's Logbook: a list of species with the ones you have taken ticked">
+      </div></div>
+    </div>
+
+    <div class="beat duo" data-at="6.0 6.4" data-fade="0.25">
+      <div class="words"><h2>Stash your<br>gear</h2><h2>Search your<br>sessions</h2></div>
+      <div class="visual"><div class="pair">
+        <img src="/LODGE/phones/stash-your-gear.webp" alt="LODGE's Truck: the gear that rides with you, listed by activity">
+        <img src="/LODGE/phones/search-your-sessions.webp" alt="LODGE's Find: a question about a past session, and a written answer drawn from the logbook">
+      </div></div>
+    </div>
+
+    <div class="beat solo" data-at="6.9 9" data-fade="0.25">
       <div class="words">
         <h2>LODGE is a logbook, not a rulebook.</h2>
         <p>It doesn't know the law, the seasons, the limits, the weather or the water where you are, and it can't tell you what is safe to eat. Those are always yours to check.</p>
@@ -818,18 +1145,18 @@
     <div class="beat solo" data-at="1.5 2.05" data-fade="0.25">
       <div class="words">
         <p class="eyebrow">Summed for iPhone · iOS 26 and later</p>
-        <h2>Summed turns a photo of text into a short English summary<b>.</b></h2>
-        <p>Point the camera at a sign, a menu, a page or a piece of mail, tap the white dot, and get a title, a summary of one to three sentences and a category. Save the ones you want to a library you can browse as a list, on a map or on a calendar. The reading and summarizing happen on your iPhone. No account.</p>
+        <h2>Summed turns a photo of text into a short English digest<b>.</b></h2>
+        <p>Point the camera at a sign, a menu, a page or a piece of mail and tap the white dot, or upload a photo you already have. You get a title, a digest of one to three sentences and a category. Save the ones you want to a library you can browse as a list, on a map or on a calendar. The reading and writing happen on your iPhone. No account.</p>
       </div>
     </div>
 
     <div class="beat duo" data-at="2.6 2.85" data-fade="0.3">
       <div class="words"><h2>Capture text<b>.</b></h2></div>
-      <div class="visual"><img class="phone" src="/Summed/phones/capture-text.webp" alt="Summed's camera pointed at a printed notice"></div>
+      <div class="visual"><img class="phone" src="/Summed/phones/capture-text.webp" alt="Summed's camera pointed at a printed notice pinned to a board"></div>
     </div>
     <div class="beat duo" data-at="3.15 3.4" data-fade="0.3">
       <div class="words"><h2>Categorize digest<b>.</b></h2></div>
-      <div class="visual"><img class="phone" src="/Summed/phones/categorize-digest.webp" alt="A summary in Summed with a title and category"></div>
+      <div class="visual"><img class="phone" src="/Summed/phones/categorize-digest.webp" alt="A digest in Summed: a title, three lines in orange, and a row of categories"></div>
     </div>
     <div class="beat duo" data-at="3.7 3.95" data-fade="0.3">
       <div class="words"><h2>Save and sort<b>.</b></h2></div>
@@ -846,16 +1173,109 @@
     <div class="beat duo" data-at="5.35 9" data-fade="0.3">
       <div class="words">
         <h2>Edit and share<b>.</b></h2>
-        <p><strong>A summary is a shortcut, not a substitute.</strong> It is written by a machine, and it can leave things out, misread them, mistranslate them or get them wrong. For anything that matters, read the original.</p>
+        <p><strong>A digest is a shortcut, not a substitute.</strong> It is written by a machine, and it can leave things out, misread them, mistranslate them or get them wrong. For anything that matters, read the original.</p>
       </div>
-      <div class="visual"><img class="phone" src="/Summed/phones/edit-and-share.webp" alt="A saved summary in Summed, ready to share"></div>
+      <div class="visual"><img class="phone" src="/Summed/phones/edit-and-share.webp" alt="A saved digest in Summed, with its photo, ready to share"></div>
     </div>
   </div></div>
 </section>
 
 
+<!-- ================================ Spell ================================
+     The storm and the window of blue sky are the app's icon, and they are the ground for the whole
+     section. It opens on the storm alone; the window forms on the right on the first scroll, under
+     where the menu and button then arrive, and the word Spell is spelled out at the top left. The
+     phones come and go to the left of the window. The footer is left see-through here, so the storm
+     runs to the bottom of the screen. -->
+<section class="app spell" id="spell" data-ink="#FFFFFF" style="--len: 7">
+  <div class="stage">
+    <!-- The storm comes in three sizes. Each screen takes the smallest one that is sharp on it (the numbers
+         ending in "w" are each picture's width; "sizes" says how wide the storm is drawn: the window's
+         width, or 1.22 times its height if that is more. For phones it says a little less than that, so
+         that no phone takes the largest picture). A new storm has to replace all three. -->
+    <img class="storm" src="/Spell/storm-2048.webp" srcset="/Spell/storm-2048.webp 2048w, /Spell/storm-3200.webp 3200w, /Spell/storm-4096.webp 4096w" sizes="(max-width: 760px) 100vh, (max-aspect-ratio: 122/100) 122vh, 100vw" alt="">
+    <div class="safe">
+      <header class="head" data-at="0.66 99" data-fade="0.38">
+        <!-- one <span> a letter, so the word can be spelled out as you scroll -->
+        <a class="mark" href="/Spell/" aria-label="Spell"><span style="--i: 0">S</span><span style="--i: 1">p</span><span style="--i: 2">e</span><span style="--i: 3">l</span><span style="--i: 4">l</span></a>
+        <!-- The menu and button, and the window of blue sky, which hangs under the middle of them (on a
+             phone it has the top right corner instead). The window is in here so that the styles can
+             measure it against this line; it keeps its own timing.
+             data-at="0.32 99" with data-fade="0.3": nothing while the section arrives, then the window forms
+             over the first third of a screen of scrolling, before the word and the menu. -->
+        <div class="hang">
+          <nav class="cta" aria-label="Spell">
+            <span class="links"><a href="/Spell/#support">Support</a><a href="/Spell/#privacy">Privacy</a><a href="/Spell/#terms">Terms</a></span>
+            <a class="store" href="https://apps.apple.com/us/app/spell-bespoke-weather-windows/id6847337104">Download from the App Store</a>
+          </nav>
+          <div class="pane" data-at="0.32 99" data-fade="0.3"><img src="/Spell/sky.webp" alt="A window of blue sky in the storm"></div>
+        </div>
+      </header>
+
+      <p class="edition" data-at="0.66 1.05" data-fade="0.36 0.3">v1.12</p>
+
+      <div class="beat solo" data-at="1.5 1.95" data-fade="0.25">
+        <div class="words">
+          <p class="eyebrow">Spell for iPhone · iOS 26 and later</p>
+          <h2>Spell watches the forecast for the weather you need, at the place you choose, and tells you ahead of time when a long-enough stretch of it is coming.</h2>
+          <p>Save a Window, such as five dry, calm hours for golf, and Spell sends a notification before it opens and another if it closes or moves. No account. Your Windows are stored only on your iPhone.</p>
+        </div>
+      </div>
+
+      <!-- The phones are cut from Spell's App Store artwork, and the headlines are the artwork's own, written
+           down the side as on its Instagram posts. To change a picture, save the new one over the file in
+           /Spell/phones/ under the same name.
+           Each headline is here twice: whole (class "sr": for screen readers and search, not shown), and as
+           letters, one <i> each, a word to a column (class "col"). To change a headline, change both.
+           data-at="2.75 2.97" data-fade="0.62 0.3": the phone and then the letters arrive over the 0.62 of a
+           screen before 2.75, stay until 2.97, and leave over the next 0.3. The four overlap a little on
+           purpose: each phone forms while the one before it is still leaving. -->
+      <div class="beat beside" data-at="2.75 2.97" data-fade="0.62 0.3">
+        <img class="phone" src="/Spell/phones/bespoke-weather-windows.webp" alt="Spell on an iPhone: a sky of towering white cloud and one round button with a plus on it">
+        <h2 class="rain"><span class="sr">Bespoke Weather Windows</span>
+          <span class="col" aria-hidden="true"><i>B</i><i>e</i><i>s</i><i>p</i><i>o</i><i>k</i><i>e</i></span>
+          <span class="col" aria-hidden="true"><i>W</i><i>e</i><i>a</i><i>t</i><i>h</i><i>e</i><i>r</i></span>
+          <span class="col" aria-hidden="true"><i>W</i><i>i</i><i>n</i><i>d</i><i>o</i><i>w</i><i>s</i></span>
+        </h2>
+      </div>
+      <div class="beat beside" data-at="3.75 3.97" data-fade="0.62 0.3">
+        <img class="phone" src="/Spell/phones/customize-your-conditions.webp" alt="Making a Window in Spell: golf at Bandon Dunes, with limits for rain, wind, gusts and temperature">
+        <h2 class="rain"><span class="sr">Customize Your Conditions</span>
+          <span class="col" aria-hidden="true"><i>C</i><i>u</i><i>s</i><i>t</i><i>o</i><i>m</i><i>i</i><i>z</i><i>e</i></span>
+          <span class="col" aria-hidden="true"><i>Y</i><i>o</i><i>u</i><i>r</i></span>
+          <span class="col" aria-hidden="true"><i>C</i><i>o</i><i>n</i><i>d</i><i>i</i><i>t</i><i>i</i><i>o</i><i>n</i><i>s</i></span>
+        </h2>
+      </div>
+      <div class="beat beside" data-at="4.75 4.97" data-fade="0.62 0.3">
+        <img class="phone" src="/Spell/phones/find-your-window.webp" alt="Spell at night: a full moon over a list of Windows, each with the day and hour it opens">
+        <h2 class="rain"><span class="sr">Find Your Window</span>
+          <span class="col" aria-hidden="true"><i>F</i><i>i</i><i>n</i><i>d</i></span>
+          <span class="col" aria-hidden="true"><i>Y</i><i>o</i><i>u</i><i>r</i></span>
+          <span class="col" aria-hidden="true"><i>W</i><i>i</i><i>n</i><i>d</i><i>o</i><i>w</i></span>
+        </h2>
+      </div>
+      <div class="beat beside" data-at="5.75 5.97" data-fade="0.62 0.3">
+        <img class="phone" src="/Spell/phones/track-future-windows.webp" alt="A Window opened in Spell: eight windows in the next ten days, each with its day, hours and length">
+        <h2 class="rain"><span class="sr">Track Future Windows</span>
+          <span class="col" aria-hidden="true"><i>T</i><i>r</i><i>a</i><i>c</i><i>k</i></span>
+          <span class="col" aria-hidden="true"><i>F</i><i>u</i><i>t</i><i>u</i><i>r</i><i>e</i></span>
+          <span class="col" aria-hidden="true"><i>W</i><i>i</i><i>n</i><i>d</i><i>o</i><i>w</i><i>s</i></span>
+        </h2>
+      </div>
+
+      <div class="beat solo" data-at="6.45 9" data-fade="0.25">
+        <div class="words">
+          <h2>A window is an estimate from a forecast, not a promise and not a safety check.</h2>
+          <p>Forecasts are often wrong and change without notice, and an alert from Spell can be late or never arrive. Spell doesn't know whether it is safe to go out. Check official forecasts and warnings, and look at the sky, before you go.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
 <!-- ============================ the closing grid ============================
-     After Summed, the app logos leave the footer, grow, and settle into a grid that fills
+     After Spell, the app logos leave the footer, grow, and settle into a grid that fills
      the screen. Here each one is in full colour and opens its app's page. The tiles are in
      the same order as the logos in the footer. -->
 <section class="app outro" id="apps" data-ink="#000000" style="--len: 1.3">
@@ -868,8 +1288,9 @@
       <a href="/roam/" title="roam"><span class="tile" style="--shape: url(/roam/sphere-shape.png); --fit: 82%"><i class="shape"></i><img src="/roam/sphere.svg" alt="roam"></span></a>
       <a href="/way/" title="WAY"><span class="tile" style="--shape: url(/way/mark.svg); --fit: 82%"><i class="shape"></i><img src="/way/mark.svg" alt="WAY"></span></a>
       <a href="/hew/" title="Hew"><span class="tile" style="--shape: url(/hew/icon-shape.svg); --fit: 72%"><i class="shape"></i><img src="/hew/icon.svg" alt="Hew"></span></a>
-      <a href="/LODGE/" title="LODGE"><span class="tile" style="--shape: url(/LODGE/horns.png); --fit: 86%"><i class="shape"></i><img src="/LODGE/horns.png" alt="LODGE"></span></a>
+      <a href="/LODGE/" title="LODGE"><span class="tile" style="--shape: url(/LODGE/horns.svg); --fit: 86%"><i class="shape"></i><img src="/LODGE/horns.svg" alt="LODGE"></span></a>
       <a href="/Summed/" title="Summed."><span class="tile" style="--shape: url(/Summed/s-shape.png); --fit: 62%"><i class="shape"></i><img src="/Summed/icon.png" alt="Summed." style="width: 101.1%; height: 101.1%; left: 50.2%; top: 50.2%"></span></a>
+      <a href="/Spell/" title="Spell"><span class="tile" style="--shape: url(/Spell/icon-shape.svg); --fit: 72%"><i class="shape"></i><img src="/Spell/icon.webp" alt="Spell"></span></a>
     </nav>
   </div></div>
 </section>
@@ -890,14 +1311,16 @@
 </p>
 
 <!-- == floating above everything: the studio logo, drawn letter by letter ==
-     At the top of the page the letters fill the screen, white with their black 3D edges.
-     As you scroll they shrink into the black logo at the bottom left, where they stay.
+     At the top of the page the letters fill the screen: the colour of the screen itself, so what
+     shows is their black 3D edges. As you scroll they shrink into the black logo at the bottom
+     left, where they stay. (Their colour is not written here: they are drawn in "currentColor", and
+     the styles set that to the studio's colour, --analog.)
      (This is logo.svg, placed in the page so each letter can move on its own. Each letter is here
      twice: "glyph-…" is the logo's own drawing; "shade-…" is the same letter redrawn without the
      fine outlines, which is what shows while the letters are large.) -->
 <svg class="studio-logo" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <defs>
-<!-- the letters exactly as in logo.svg: white faces over black 3D pieces outlined in white -->
+<!-- the letters exactly as in logo.svg: coloured faces over black 3D pieces with fine coloured outlines -->
 <path id="stroke0_26_101" d="M560 20C574.912 20 587 32.0883 587 47V403C587 417.912 574.912 430 560 430H534C519.088 430 507 417.912 507 403L507 47C507 32.0883 519.088 20 534 20L560 20Z"/>
 <path id="stroke3_26_101" d="M333 44C347.912 44 360 56.0883 360 71L360 403C360 417.912 347.912 430 333 430H307C292.088 430 280 417.912 280 403L280 71C280 56.0883 292.088 44 307 44H333Z"/>
 <path id="stroke5_26_101" d="M1781 398C1781 412.912 1768.91 425 1754 425H1543C1528.09 425 1516 412.912 1516 398V372C1516 357.088 1528.09 345 1543 345H1754C1768.91 345 1781 357.088 1781 372V398Z"/>
@@ -911,188 +1334,200 @@
 <mask id="stroke2_26_101" fill="white">
 <path d="M51 31C51 16.0883 63.0883 4 78 4H333C347.912 4 360 16.0883 360 31V57C360 71.9117 347.912 84 333 84H78C63.0883 84 51 71.9117 51 57V31Z"/>
 </mask>
-<path d="M78 84H333C347.912 84 360 71.9117 360 57V31C360 16.0883 347.912 4 333 4H78C63.0883 4 51 16.0883 51 31V57C51 71.9117 63.0883 84 78 84Z" stroke-width="4" stroke="white" mask="url(#stroke2_26_101)"/>
+<path d="M78 84H333C347.912 84 360 71.9117 360 57V31C360 16.0883 347.912 4 333 4H78C63.0883 4 51 16.0883 51 31V57C51 71.9117 63.0883 84 78 84Z" stroke-width="4" stroke="currentColor" mask="url(#stroke2_26_101)"/>
 <use xlink:href="#stroke3_26_101" fill="black"/>
 <mask id="stroke4_26_101" fill="white">
 <use xlink:href="#stroke3_26_101"/>
 </mask>
-<path d="M280 71L280 403C280 417.912 292.088 430 307 430H333C347.912 430 360 417.912 360 403L360 71C360 56.0883 347.912 44 333 44H307C292.088 44 280 56.0883 280 71Z" stroke-width="4" stroke="white" mask="url(#stroke4_26_101)"/>
+<path d="M280 71L280 403C280 417.912 292.088 430 307 430H333C347.912 430 360 417.912 360 403L360 71C360 56.0883 347.912 44 333 44H307C292.088 44 280 56.0883 280 71Z" stroke-width="4" stroke="currentColor" mask="url(#stroke4_26_101)"/>
 <path d="M253 84L253 81L283 81L283 111L280 111A27 27 0 0 0 253 84Z" fill="black"/>
-<path d="M281 111A28 28 0 0 0 253 83" stroke="white" stroke-width="2" stroke-linecap="square"/>
-<path d="M299 273C299 355.29 232.29 422 150 422C67.7096 422 1 355.29 1 273C1 190.71 67.7096 124 150 124C232.29 124 299 190.71 299 273Z" fill="black" stroke-width="2" stroke="white"/>
-<path d="M69 47C69 32.0883 81.0883 20 96 20H351C365.912 20 378 32.0883 378 47V73C378 87.9117 365.912 100 351 100H96C81.0883 100 69 87.9117 69 73V47Z" fill="white"/>
-<path d="M351 55C365.912 55 378 67.0883 378 82L378 414C378 428.912 365.912 441 351 441H325C310.088 441 298 428.912 298 414L298 82C298 67.0883 310.088 55 325 55H351Z" fill="white"/>
-<circle cx="172" cy="291" r="150" fill="white"/>
-<path d="M271 100L271 97L301 97L301 127L298 127A27 27 0 0 0 271 100Z" fill="white"/>
+<path d="M281 111A28 28 0 0 0 253 83" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+<path d="M299 273C299 355.29 232.29 422 150 422C67.7096 422 1 355.29 1 273C1 190.71 67.7096 124 150 124C232.29 124 299 190.71 299 273Z" fill="black" stroke-width="2" stroke="currentColor"/>
+<path d="M69 47C69 32.0883 81.0883 20 96 20H351C365.912 20 378 32.0883 378 47V73C378 87.9117 365.912 100 351 100H96C81.0883 100 69 87.9117 69 73V47Z" fill="currentColor"/>
+<path d="M351 55C365.912 55 378 67.0883 378 82L378 414C378 428.912 365.912 441 351 441H325C310.088 441 298 428.912 298 414L298 82C298 67.0883 310.088 55 325 55H351Z" fill="currentColor"/>
+<circle cx="172" cy="291" r="150" fill="currentColor"/>
+<path d="M271 100L271 97L301 97L301 127L298 127A27 27 0 0 0 271 100Z" fill="currentColor"/>
 </g>
 <g id="glyph-n">
 <use xlink:href="#stroke0_26_101" fill="black"/>
 <mask id="stroke1_26_101" fill="white">
 <use xlink:href="#stroke0_26_101"/>
 </mask>
-<path d="M507 47L507 403C507 417.912 519.088 430 534 430H560C574.912 430 587 417.912 587 403V47C587 32.0883 574.912 20 560 20L534 20C519.088 20 507 32.0883 507 47Z" stroke-width="4" stroke="white" mask="url(#stroke1_26_101)"/>
+<path d="M507 47L507 403C507 417.912 519.088 430 534 430H560C574.912 430 587 417.912 587 403V47C587 32.0883 574.912 20 560 20L534 20C519.088 20 507 32.0883 507 47Z" stroke-width="4" stroke="currentColor" mask="url(#stroke1_26_101)"/>
 <path d="M507 31C507 16.0883 519.088 4 534 4H789C803.912 4 816 16.0883 816 31V57C816 71.9117 803.912 84 789 84H534C519.088 84 507 71.9117 507 57V31Z" fill="black"/>
 <mask id="stroke9_26_101" fill="white">
 <path d="M507 31C507 16.0883 519.088 4 534 4H789C803.912 4 816 16.0883 816 31V57C816 71.9117 803.912 84 789 84H534C519.088 84 507 71.9117 507 57V31Z"/>
 </mask>
-<path d="M534 84H789C803.912 84 816 71.9117 816 57V31C816 16.0883 803.912 4 789 4H534C519.088 4 507 16.0883 507 31V57C507 71.9117 519.088 84 534 84Z" stroke-width="4" stroke="white" mask="url(#stroke9_26_101)"/>
+<path d="M534 84H789C803.912 84 816 71.9117 816 57V31C816 16.0883 803.912 4 789 4H534C519.088 4 507 16.0883 507 31V57C507 71.9117 519.088 84 534 84Z" stroke-width="4" stroke="currentColor" mask="url(#stroke9_26_101)"/>
 <use xlink:href="#stroke10_26_101" fill="black"/>
 <mask id="stroke11_26_101" fill="white">
 <use xlink:href="#stroke10_26_101"/>
 </mask>
-<path d="M736 71V403C736 417.912 748.088 430 763 430H789C803.912 430 816 417.912 816 403V71C816 56.0883 803.912 44 789 44H763C748.088 44 736 56.0883 736 71Z" stroke-width="4" stroke="white" mask="url(#stroke11_26_101)"/>
+<path d="M736 71V403C736 417.912 748.088 430 763 430H789C803.912 430 816 417.912 816 403V71C816 56.0883 803.912 44 789 44H763C748.088 44 736 56.0883 736 71Z" stroke-width="4" stroke="currentColor" mask="url(#stroke11_26_101)"/>
 <path d="M614 84L614 81L584 81L584 111L587 111A27 27 0 0 1 614 84Z" fill="black"/>
-<path d="M586 111A28 28 0 0 1 614 83" stroke="white" stroke-width="2" stroke-linecap="square"/>
+<path d="M586 111A28 28 0 0 1 614 83" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
 <path d="M709 84L709 81L739 81L739 111L736 111A27 27 0 0 0 709 84Z" fill="black"/>
-<path d="M737 111A28 28 0 0 0 709 83" stroke="white" stroke-width="2" stroke-linecap="square"/>
-<path d="M525 47C525 32.0883 537.088 20 552 20H807C821.912 20 834 32.0883 834 47V73C834 87.9117 821.912 100 807 100H552C537.088 100 525 87.9117 525 73V47Z" fill="white"/>
-<path d="M807 39C821.912 39 834 51.0883 834 66V414C834 428.912 821.912 441 807 441H781C766.088 441 754 428.912 754 414V66C754 51.0883 766.088 39 781 39H807Z" fill="white"/>
-<path d="M578 39C592.912 39 605 51.0883 605 66V414C605 428.912 592.912 441 578 441H552C537.088 441 525 428.912 525 414V66C525 51.0883 537.088 39 552 39H578Z" fill="white"/>
+<path d="M737 111A28 28 0 0 0 709 83" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+<path d="M525 47C525 32.0883 537.088 20 552 20H807C821.912 20 834 32.0883 834 47V73C834 87.9117 821.912 100 807 100H552C537.088 100 525 87.9117 525 73V47Z" fill="currentColor"/>
+<path d="M807 39C821.912 39 834 51.0883 834 66V414C834 428.912 821.912 441 807 441H781C766.088 441 754 428.912 754 414V66C754 51.0883 766.088 39 781 39H807Z" fill="currentColor"/>
+<path d="M578 39C592.912 39 605 51.0883 605 66V414C605 428.912 592.912 441 578 441H552C537.088 441 525 428.912 525 414V66C525 51.0883 537.088 39 552 39H578Z" fill="currentColor"/>
 <rect x="509" y="53" width="16" height="36" fill="black"/>
-<path d="M632 100L632 97L602 97L602 127L605 127A27 27 0 0 1 632 100Z" fill="white"/>
-<path d="M727 100L727 97L757 97L757 127L754 127A27 27 0 0 0 727 100Z" fill="white"/>
+<path d="M632 100L632 97L602 97L602 127L605 127A27 27 0 0 1 632 100Z" fill="currentColor"/>
+<path d="M727 100L727 97L757 97L757 127L754 127A27 27 0 0 0 727 100Z" fill="currentColor"/>
 </g>
 <g id="glyph-l">
 <use xlink:href="#stroke5_26_101" fill="black"/>
 <mask id="stroke6_26_101" fill="white">
 <use xlink:href="#stroke5_26_101"/>
 </mask>
-<path d="M1754 345H1543C1528.09 345 1516 357.088 1516 372V398C1516 412.912 1528.09 425 1543 425H1754C1768.91 425 1781 412.912 1781 398V372C1781 357.088 1768.91 345 1754 345Z" stroke-width="4" stroke="white" mask="url(#stroke6_26_101)"/>
+<path d="M1754 345H1543C1528.09 345 1516 357.088 1516 372V398C1516 412.912 1528.09 425 1543 425H1754C1768.91 425 1781 412.912 1781 398V372C1781 357.088 1768.91 345 1754 345Z" stroke-width="4" stroke="currentColor" mask="url(#stroke6_26_101)"/>
 <use xlink:href="#stroke7_26_101" fill="black"/>
 <mask id="stroke8_26_101" fill="white">
 <use xlink:href="#stroke7_26_101"/>
 </mask>
-<path d="M1554 399V34C1554 19.0883 1541.91 7 1527 7H1501C1486.09 7 1474 19.0883 1474 34V399C1474 413.912 1486.09 426 1501 426H1527C1541.91 426 1554 413.912 1554 399Z" stroke-width="4" stroke="white" mask="url(#stroke8_26_101)"/>
+<path d="M1554 399V34C1554 19.0883 1541.91 7 1527 7H1501C1486.09 7 1474 19.0883 1474 34V399C1474 413.912 1486.09 426 1501 426H1527C1541.91 426 1554 413.912 1554 399Z" stroke-width="4" stroke="currentColor" mask="url(#stroke8_26_101)"/>
 <path d="M1581 345L1581 348L1551 348L1551 318L1554 318A27 27 0 0 0 1581 345Z" fill="black"/>
-<path d="M1553 318A28 28 0 0 0 1581 346" stroke="white" stroke-width="2" stroke-linecap="square"/>
-<path d="M1803 414C1803 428.912 1790.91 441 1776 441H1521C1506.09 441 1494 428.912 1494 414V388C1494 373.088 1506.09 361 1521 361H1776C1790.91 361 1803 373.088 1803 388V414Z" fill="white"/>
-<path d="M1521 406C1506.09 406 1494 393.912 1494 379V47C1494 32.0883 1506.09 20 1521 20H1547C1561.91 20 1574 32.0883 1574 47V379C1574 393.912 1561.91 406 1547 406H1521Z" fill="white"/>
-<path d="M1601 361L1601 364L1571 364L1571 334L1574 334A27 27 0 0 0 1601 361Z" fill="white"/>
+<path d="M1553 318A28 28 0 0 0 1581 346" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+<path d="M1803 414C1803 428.912 1790.91 441 1776 441H1521C1506.09 441 1494 428.912 1494 414V388C1494 373.088 1506.09 361 1521 361H1776C1790.91 361 1803 373.088 1803 388V414Z" fill="currentColor"/>
+<path d="M1521 406C1506.09 406 1494 393.912 1494 379V47C1494 32.0883 1506.09 20 1521 20H1547C1561.91 20 1574 32.0883 1574 47V379C1574 393.912 1561.91 406 1547 406H1521Z" fill="currentColor"/>
+<path d="M1601 361L1601 364L1571 364L1571 334L1574 334A27 27 0 0 0 1601 361Z" fill="currentColor"/>
 </g>
 <g id="glyph-o">
-<path d="M2233 273C2233 355.29 2166.29 422 2084 422C2001.71 422 1935 355.29 1935 273C1935 190.71 2001.71 124 2084 124C2166.29 124 2233 190.71 2233 273Z" fill="black" stroke-width="2" stroke="white"/>
-<circle cx="2106" cy="291" r="150" fill="white"/>
+<path d="M2233 273C2233 355.29 2166.29 422 2084 422C2001.71 422 1935 355.29 1935 273C1935 190.71 2001.71 124 2084 124C2166.29 124 2233 190.71 2233 273Z" fill="black" stroke-width="2" stroke="currentColor"/>
+<circle cx="2106" cy="291" r="150" fill="currentColor"/>
 </g>
 <g id="glyph-g">
 <use xlink:href="#stroke12_26_101" fill="black"/>
 <mask id="stroke13_26_101" fill="white">
 <use xlink:href="#stroke12_26_101"/>
 </mask>
-<path d="M2465 346H2705C2719.91 346 2732 358.088 2732 373V399C2732 413.912 2719.91 426 2705 426H2465C2450.09 426 2438 413.912 2438 399V373C2438 358.088 2450.09 346 2465 346Z" stroke-width="4" stroke="white" mask="url(#stroke13_26_101)"/>
-<path d="M2686 157C2686 74.7096 2619.29 8 2537 8C2454.71 8 2388 74.7096 2388 157C2388 239.29 2454.71 306 2537 306C2619.29 306 2686 239.29 2686 157Z" fill="black" stroke-width="2" stroke="white"/>
+<path d="M2465 346H2705C2719.91 346 2732 358.088 2732 373V399C2732 413.912 2719.91 426 2705 426H2465C2450.09 426 2438 413.912 2438 399V373C2438 358.088 2450.09 346 2465 346Z" stroke-width="4" stroke="currentColor" mask="url(#stroke13_26_101)"/>
+<path d="M2686 157C2686 74.7096 2619.29 8 2537 8C2454.71 8 2388 74.7096 2388 157C2388 239.29 2454.71 306 2537 306C2619.29 306 2686 239.29 2686 157Z" fill="black" stroke-width="2" stroke="currentColor"/>
 <mask id="stroke14_26_101" fill="white">
 <path d="M2721 399C2735.91 399 2748 386.912 2748 372V27C2748 12.0883 2735.91 3.05176e-05 2721 3.05176e-05H2695C2680.09 3.05176e-05 2668 12.0883 2668 27V372C2668 386.912 2680.09 399 2695 399H2721Z"/>
 </mask>
-<path d="M2668 372V27C2668 12.0883 2680.09 1.57356e-05 2695 1.57356e-05H2721C2735.91 1.57356e-05 2748 12.0883 2748 27V372C2748 386.912 2735.91 399 2721 399H2695C2680.09 399 2668 386.912 2668 372Z" stroke-width="4" stroke="white" mask="url(#stroke14_26_101)"/>
+<path d="M2668 372V27C2668 12.0883 2680.09 1.57356e-05 2695 1.57356e-05H2721C2735.91 1.57356e-05 2748 12.0883 2748 27V372C2748 386.912 2735.91 399 2721 399H2695C2680.09 399 2668 386.912 2668 372Z" stroke-width="4" stroke="currentColor" mask="url(#stroke14_26_101)"/>
 <path d="M2641 346L2641 349L2671 349L2671 319L2668 319A27 27 0 0 1 2641 346Z" fill="black"/>
-<path d="M2669 319A28 28 0 0 1 2641 347" stroke="white" stroke-width="2" stroke-linecap="square"/>
-<path d="M2454 414C2454 428.912 2466.09 441 2481 441H2736C2750.91 441 2763 428.912 2763 414V388C2763 373.088 2750.91 361 2736 361H2481C2466.09 361 2454 373.088 2454 388V414Z" fill="white"/>
-<path d="M2736 406C2750.91 406 2763 393.912 2763 379V47C2763 32.0883 2750.91 20 2736 20H2710C2695.09 20 2683 32.0883 2683 47V379C2683 393.912 2695.09 406 2710 406H2736Z" fill="white"/>
-<circle cx="150" cy="150" r="150" transform="matrix(1 0 0 -1 2407 320)" fill="white"/>
+<path d="M2669 319A28 28 0 0 1 2641 347" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+<path d="M2454 414C2454 428.912 2466.09 441 2481 441H2736C2750.91 441 2763 428.912 2763 414V388C2763 373.088 2750.91 361 2736 361H2481C2466.09 361 2454 373.088 2454 388V414Z" fill="currentColor"/>
+<path d="M2736 406C2750.91 406 2763 393.912 2763 379V47C2763 32.0883 2750.91 20 2736 20H2710C2695.09 20 2683 32.0883 2683 47V379C2683 393.912 2695.09 406 2710 406H2736Z" fill="currentColor"/>
+<circle cx="150" cy="150" r="150" transform="matrix(1 0 0 -1 2407 320)" fill="currentColor"/>
 <rect x="2668" y="348" width="2" height="13" fill="black"/>
 <rect x="2670" y="348" width="2" height="13" transform="rotate(-90 2670 348)" fill="black"/>
-<path d="M2656 361L2656 364L2686 364L2686 334L2683 334A27 27 0 0 1 2656 361Z" fill="white"/>
+<path d="M2656 361L2656 364L2686 364L2686 334L2683 334A27 27 0 0 1 2656 361Z" fill="currentColor"/>
 </g>
 <g id="glyph-d">
-<rect x="258" y="-16" width="80" height="426" rx="27" fill="white"/>
-<circle cx="128" cy="253" r="150" fill="white"/>
+<rect x="258" y="-16" width="80" height="426" rx="27" fill="currentColor"/>
+<circle cx="128" cy="253" r="150" fill="currentColor"/>
 <rect x="260" y="-14" width="76" height="422" rx="25" fill="black"/>
 <circle cx="128" cy="253" r="148" fill="black"/>
-<rect x="276" y="0" width="80" height="421" rx="27" fill="white"/>
-<circle cx="150" cy="271" r="150" fill="white"/>
+<rect x="276" y="0" width="80" height="421" rx="27" fill="currentColor"/>
+<circle cx="150" cy="271" r="150" fill="currentColor"/>
 </g>
 <g id="glyph-e">
-<rect x="-18" y="-16" width="80" height="421" rx="27" fill="white"/>
-<rect x="-18" y="325" width="309" height="80" rx="27" fill="white"/>
-<circle cx="184" cy="132" r="150" fill="white"/>
+<rect x="-18" y="-16" width="80" height="421" rx="27" fill="currentColor"/>
+<rect x="-18" y="325" width="309" height="80" rx="27" fill="currentColor"/>
+<circle cx="184" cy="132" r="150" fill="currentColor"/>
 <rect x="-16" y="-14" width="76" height="417" rx="25" fill="black"/>
 <rect x="-16" y="327" width="305" height="76" rx="25" fill="black"/>
 <circle cx="184" cy="132" r="148" fill="black"/>
 <path d="M89 325L89 328L59 328L59 298L62 298A27 27 0 0 0 89 325Z" fill="black"/>
-<path d="M61 298A28 28 0 0 0 89 326" stroke="white" stroke-width="2" stroke-linecap="square"/>
-<rect x="0" y="0" width="80" height="421" rx="27" fill="white"/>
-<rect x="0" y="341" width="309" height="80" rx="27" fill="white"/>
-<circle cx="206" cy="150" r="150" fill="white"/>
-<path d="M107 341L107 344L77 344L77 314L80 314A27 27 0 0 0 107 341Z" fill="white"/>
+<path d="M61 298A28 28 0 0 0 89 326" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+<rect x="0" y="0" width="80" height="421" rx="27" fill="currentColor"/>
+<rect x="0" y="341" width="309" height="80" rx="27" fill="currentColor"/>
+<circle cx="206" cy="150" r="150" fill="currentColor"/>
+<path d="M107 341L107 344L77 344L77 314L80 314A27 27 0 0 0 107 341Z" fill="currentColor"/>
 </g>
 <g id="glyph-s">
-<rect x="-18" y="-16" width="309" height="80" rx="27" fill="white"/>
-<rect x="-18" y="-16" width="80" height="250.5" rx="27" fill="white"/>
-<rect x="-18" y="154.5" width="309" height="80" rx="27" fill="white"/>
-<rect x="211" y="154.5" width="80" height="250.5" rx="27" fill="white"/>
-<rect x="-18" y="325" width="309" height="80" rx="27" fill="white"/>
+<rect x="-18" y="-16" width="309" height="80" rx="27" fill="currentColor"/>
+<rect x="-18" y="-16" width="80" height="250.5" rx="27" fill="currentColor"/>
+<rect x="-18" y="154.5" width="309" height="80" rx="27" fill="currentColor"/>
+<rect x="211" y="154.5" width="80" height="250.5" rx="27" fill="currentColor"/>
+<rect x="-18" y="325" width="309" height="80" rx="27" fill="currentColor"/>
 <rect x="-16" y="-14" width="305" height="76" rx="25" fill="black"/>
 <rect x="-16" y="-14" width="76" height="246.5" rx="25" fill="black"/>
 <rect x="-16" y="156.5" width="305" height="76" rx="25" fill="black"/>
 <rect x="213" y="156.5" width="76" height="246.5" rx="25" fill="black"/>
 <rect x="-16" y="327" width="305" height="76" rx="25" fill="black"/>
 <path d="M89 64L89 61L59 61L59 91L62 91A27 27 0 0 1 89 64Z" fill="black"/>
-<path d="M61 91A28 28 0 0 1 89 63" stroke="white" stroke-width="2" stroke-linecap="square"/>
+<path d="M61 91A28 28 0 0 1 89 63" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
 <path d="M89 154.5L89 157.5L59 157.5L59 127.5L62 127.5A27 27 0 0 0 89 154.5Z" fill="black"/>
-<path d="M61 127.5A28 28 0 0 0 89 155.5" stroke="white" stroke-width="2" stroke-linecap="square"/>
+<path d="M61 127.5A28 28 0 0 0 89 155.5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
 <path d="M184 234.5L184 231.5L214 231.5L214 261.5L211 261.5A27 27 0 0 0 184 234.5Z" fill="black"/>
-<path d="M212 261.5A28 28 0 0 0 184 233.5" stroke="white" stroke-width="2" stroke-linecap="square"/>
+<path d="M212 261.5A28 28 0 0 0 184 233.5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
 <path d="M184 325L184 328L214 328L214 298L211 298A27 27 0 0 1 184 325Z" fill="black"/>
-<path d="M212 298A28 28 0 0 1 184 326" stroke="white" stroke-width="2" stroke-linecap="square"/>
-<rect x="0" y="0" width="309" height="80" rx="27" fill="white"/>
-<rect x="0" y="0" width="80" height="250.5" rx="27" fill="white"/>
-<rect x="0" y="170.5" width="309" height="80" rx="27" fill="white"/>
-<rect x="229" y="170.5" width="80" height="250.5" rx="27" fill="white"/>
-<rect x="0" y="341" width="309" height="80" rx="27" fill="white"/>
-<path d="M107 80L107 77L77 77L77 107L80 107A27 27 0 0 1 107 80Z" fill="white"/>
-<path d="M107 170.5L107 173.5L77 173.5L77 143.5L80 143.5A27 27 0 0 0 107 170.5Z" fill="white"/>
-<path d="M202 250.5L202 247.5L232 247.5L232 277.5L229 277.5A27 27 0 0 0 202 250.5Z" fill="white"/>
-<path d="M202 341L202 344L232 344L232 314L229 314A27 27 0 0 1 202 341Z" fill="white"/>
+<path d="M212 298A28 28 0 0 1 184 326" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+<rect x="0" y="0" width="309" height="80" rx="27" fill="currentColor"/>
+<rect x="0" y="0" width="80" height="250.5" rx="27" fill="currentColor"/>
+<rect x="0" y="170.5" width="309" height="80" rx="27" fill="currentColor"/>
+<rect x="229" y="170.5" width="80" height="250.5" rx="27" fill="currentColor"/>
+<rect x="0" y="341" width="309" height="80" rx="27" fill="currentColor"/>
+<path d="M107 80L107 77L77 77L77 107L80 107A27 27 0 0 1 107 80Z" fill="currentColor"/>
+<path d="M107 170.5L107 173.5L77 173.5L77 143.5L80 143.5A27 27 0 0 0 107 170.5Z" fill="currentColor"/>
+<path d="M202 250.5L202 247.5L232 247.5L232 277.5L229 277.5A27 27 0 0 0 202 250.5Z" fill="currentColor"/>
+<path d="M202 341L202 344L232 344L232 314L229 314A27 27 0 0 1 202 341Z" fill="currentColor"/>
 </g>
 <g id="glyph-t">
-<rect x="-18" y="-16" width="309" height="80" rx="27" fill="white"/>
-<rect x="96.5" y="-16" width="80" height="426" rx="27" fill="white"/>
-<rect x="-16" y="-14" width="305" height="76" rx="25" fill="black"/>
-<rect x="98.5" y="-14" width="76" height="422" rx="25" fill="black"/>
-<path d="M69.5 64L69.5 61L99.5 61L99.5 91L96.5 91A27 27 0 0 0 69.5 64Z" fill="black"/>
-<path d="M97.5 91A28 28 0 0 0 69.5 63" stroke="white" stroke-width="2" stroke-linecap="square"/>
-<path d="M203.5 64L203.5 61L173.5 61L173.5 91L176.5 91A27 27 0 0 1 203.5 64Z" fill="black"/>
-<path d="M175.5 91A28 28 0 0 1 203.5 63" stroke="white" stroke-width="2" stroke-linecap="square"/>
-<rect x="0" y="0" width="309" height="80" rx="27" fill="white"/>
-<rect x="114.5" y="0" width="80" height="421" rx="27" fill="white"/>
-<path d="M87.5 80L87.5 77L117.5 77L117.5 107L114.5 107A27 27 0 0 0 87.5 80Z" fill="white"/>
-<path d="M221.5 80L221.5 77L191.5 77L191.5 107L194.5 107A27 27 0 0 1 221.5 80Z" fill="white"/>
+<rect x="-18" y="89" width="280" height="80" rx="27" fill="currentColor"/>
+<rect x="82" y="-16" width="80" height="421" rx="27" fill="currentColor"/>
+<rect x="82" y="325" width="209" height="80" rx="27" fill="currentColor"/>
+<rect x="-16" y="91" width="276" height="76" rx="25" fill="black"/>
+<rect x="84" y="-14" width="76" height="417" rx="25" fill="black"/>
+<rect x="84" y="327" width="205" height="76" rx="25" fill="black"/>
+<path d="M55 89L55 92L85 92L85 62L82 62A27 27 0 0 1 55 89Z" fill="black"/>
+<path d="M83 62A28 28 0 0 1 55 90" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+<path d="M189 89L189 92L159 92L159 62L162 62A27 27 0 0 0 189 89Z" fill="black"/>
+<path d="M161 62A28 28 0 0 0 189 90" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+<path d="M55 169L55 166L85 166L85 196L82 196A27 27 0 0 0 55 169Z" fill="black"/>
+<path d="M83 196A28 28 0 0 0 55 168" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+<path d="M189 169L189 166L159 166L159 196L162 196A27 27 0 0 1 189 169Z" fill="black"/>
+<path d="M161 196A28 28 0 0 1 189 168" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+<path d="M189 325L189 328L159 328L159 298L162 298A27 27 0 0 0 189 325Z" fill="black"/>
+<path d="M161 298A28 28 0 0 0 189 326" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+<rect x="0" y="105" width="280" height="80" rx="27" fill="currentColor"/>
+<rect x="100" y="0" width="80" height="421" rx="27" fill="currentColor"/>
+<rect x="100" y="341" width="209" height="80" rx="27" fill="currentColor"/>
+<path d="M73 105L73 108L103 108L103 78L100 78A27 27 0 0 1 73 105Z" fill="currentColor"/>
+<path d="M207 105L207 108L177 108L177 78L180 78A27 27 0 0 0 207 105Z" fill="currentColor"/>
+<path d="M73 185L73 182L103 182L103 212L100 212A27 27 0 0 0 73 185Z" fill="currentColor"/>
+<path d="M207 185L207 182L177 182L177 212L180 212A27 27 0 0 1 207 185Z" fill="currentColor"/>
+<path d="M207 341L207 344L177 344L177 314L180 314A27 27 0 0 0 207 341Z" fill="currentColor"/>
 </g>
 <g id="glyph-u">
-<rect x="-18" y="-16" width="80" height="421" rx="27" fill="white"/>
-<rect x="211" y="-16" width="80" height="421" rx="27" fill="white"/>
-<rect x="-18" y="325" width="309" height="80" rx="27" fill="white"/>
+<rect x="-18" y="-16" width="80" height="421" rx="27" fill="currentColor"/>
+<rect x="211" y="-16" width="80" height="421" rx="27" fill="currentColor"/>
+<rect x="-18" y="325" width="309" height="80" rx="27" fill="currentColor"/>
 <rect x="-16" y="-14" width="76" height="417" rx="25" fill="black"/>
 <rect x="213" y="-14" width="76" height="417" rx="25" fill="black"/>
 <rect x="-16" y="327" width="305" height="76" rx="25" fill="black"/>
 <path d="M89 325L89 328L59 328L59 298L62 298A27 27 0 0 0 89 325Z" fill="black"/>
-<path d="M61 298A28 28 0 0 0 89 326" stroke="white" stroke-width="2" stroke-linecap="square"/>
+<path d="M61 298A28 28 0 0 0 89 326" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
 <path d="M184 325L184 328L214 328L214 298L211 298A27 27 0 0 1 184 325Z" fill="black"/>
-<path d="M212 298A28 28 0 0 1 184 326" stroke="white" stroke-width="2" stroke-linecap="square"/>
-<rect x="0" y="0" width="80" height="421" rx="27" fill="white"/>
-<rect x="229" y="0" width="80" height="421" rx="27" fill="white"/>
-<rect x="0" y="341" width="309" height="80" rx="27" fill="white"/>
-<path d="M107 341L107 344L77 344L77 314L80 314A27 27 0 0 0 107 341Z" fill="white"/>
-<path d="M202 341L202 344L232 344L232 314L229 314A27 27 0 0 1 202 341Z" fill="white"/>
+<path d="M212 298A28 28 0 0 1 184 326" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+<rect x="0" y="0" width="80" height="421" rx="27" fill="currentColor"/>
+<rect x="229" y="0" width="80" height="421" rx="27" fill="currentColor"/>
+<rect x="0" y="341" width="309" height="80" rx="27" fill="currentColor"/>
+<path d="M107 341L107 344L77 344L77 314L80 314A27 27 0 0 0 107 341Z" fill="currentColor"/>
+<path d="M202 341L202 344L232 344L232 314L229 314A27 27 0 0 1 202 341Z" fill="currentColor"/>
 </g>
 <g id="glyph-i">
-<rect x="-18" y="-16" width="80" height="80" rx="27" fill="white"/>
-<rect x="-18" y="105" width="80" height="305" rx="27" fill="white"/>
+<rect x="-18" y="-16" width="80" height="80" rx="27" fill="currentColor"/>
+<rect x="-18" y="105" width="80" height="305" rx="27" fill="currentColor"/>
 <rect x="-16" y="-14" width="76" height="76" rx="25" fill="black"/>
 <rect x="-16" y="107" width="76" height="301" rx="25" fill="black"/>
-<rect x="0" y="0" width="80" height="80" rx="27" fill="white"/>
-<rect x="0" y="121" width="80" height="300" rx="27" fill="white"/>
+<rect x="0" y="0" width="80" height="80" rx="27" fill="currentColor"/>
+<rect x="0" y="121" width="80" height="300" rx="27" fill="currentColor"/>
 </g>
-<!-- the same letters for the opening, where they are huge and on white: the 3D pieces as solid black, no outlines -->
+<!-- the same letters for the opening, where they are huge and the colour of the screen: the 3D pieces as solid black, no outlines -->
 <g id="shade-a">
 <path d="M51 31C51 16.0883 63.0883 4 78 4H333C347.912 4 360 16.0883 360 31V57C360 71.9117 347.912 84 333 84H78C63.0883 84 51 71.9117 51 57V31Z" fill="black"/>
 <use xlink:href="#stroke3_26_101" fill="black"/>
 <path d="M253 84L253 81L283 81L283 111L280 111A27 27 0 0 0 253 84Z" fill="black"/>
 <path d="M299 273C299 355.29 232.29 422 150 422C67.7096 422 1 355.29 1 273C1 190.71 67.7096 124 150 124C232.29 124 299 190.71 299 273Z" fill="black" stroke="black" stroke-width="2"/>
-<path d="M69 47C69 32.0883 81.0883 20 96 20H351C365.912 20 378 32.0883 378 47V73C378 87.9117 365.912 100 351 100H96C81.0883 100 69 87.9117 69 73V47Z" fill="white"/>
-<path d="M351 55C365.912 55 378 67.0883 378 82L378 414C378 428.912 365.912 441 351 441H325C310.088 441 298 428.912 298 414L298 82C298 67.0883 310.088 55 325 55H351Z" fill="white"/>
-<circle cx="172" cy="291" r="150" fill="white"/>
-<path d="M271 100L271 97L301 97L301 127L298 127A27 27 0 0 0 271 100Z" fill="white"/>
+<path d="M69 47C69 32.0883 81.0883 20 96 20H351C365.912 20 378 32.0883 378 47V73C378 87.9117 365.912 100 351 100H96C81.0883 100 69 87.9117 69 73V47Z" fill="currentColor"/>
+<path d="M351 55C365.912 55 378 67.0883 378 82L378 414C378 428.912 365.912 441 351 441H325C310.088 441 298 428.912 298 414L298 82C298 67.0883 310.088 55 325 55H351Z" fill="currentColor"/>
+<circle cx="172" cy="291" r="150" fill="currentColor"/>
+<path d="M271 100L271 97L301 97L301 127L298 127A27 27 0 0 0 271 100Z" fill="currentColor"/>
 </g>
 <g id="shade-n">
 <use xlink:href="#stroke0_26_101" fill="black"/>
@@ -1100,49 +1535,49 @@
 <use xlink:href="#stroke10_26_101" fill="black"/>
 <path d="M614 84L614 81L584 81L584 111L587 111A27 27 0 0 1 614 84Z" fill="black"/>
 <path d="M709 84L709 81L739 81L739 111L736 111A27 27 0 0 0 709 84Z" fill="black"/>
-<path d="M525 47C525 32.0883 537.088 20 552 20H807C821.912 20 834 32.0883 834 47V73C834 87.9117 821.912 100 807 100H552C537.088 100 525 87.9117 525 73V47Z" fill="white"/>
-<path d="M807 39C821.912 39 834 51.0883 834 66V414C834 428.912 821.912 441 807 441H781C766.088 441 754 428.912 754 414V66C754 51.0883 766.088 39 781 39H807Z" fill="white"/>
-<path d="M578 39C592.912 39 605 51.0883 605 66V414C605 428.912 592.912 441 578 441H552C537.088 441 525 428.912 525 414V66C525 51.0883 537.088 39 552 39H578Z" fill="white"/>
-<path d="M632 100L632 97L602 97L602 127L605 127A27 27 0 0 1 632 100Z" fill="white"/>
-<path d="M727 100L727 97L757 97L757 127L754 127A27 27 0 0 0 727 100Z" fill="white"/>
+<path d="M525 47C525 32.0883 537.088 20 552 20H807C821.912 20 834 32.0883 834 47V73C834 87.9117 821.912 100 807 100H552C537.088 100 525 87.9117 525 73V47Z" fill="currentColor"/>
+<path d="M807 39C821.912 39 834 51.0883 834 66V414C834 428.912 821.912 441 807 441H781C766.088 441 754 428.912 754 414V66C754 51.0883 766.088 39 781 39H807Z" fill="currentColor"/>
+<path d="M578 39C592.912 39 605 51.0883 605 66V414C605 428.912 592.912 441 578 441H552C537.088 441 525 428.912 525 414V66C525 51.0883 537.088 39 552 39H578Z" fill="currentColor"/>
+<path d="M632 100L632 97L602 97L602 127L605 127A27 27 0 0 1 632 100Z" fill="currentColor"/>
+<path d="M727 100L727 97L757 97L757 127L754 127A27 27 0 0 0 727 100Z" fill="currentColor"/>
 </g>
 <g id="shade-l">
 <use xlink:href="#stroke5_26_101" fill="black"/>
 <use xlink:href="#stroke7_26_101" fill="black"/>
 <path d="M1581 345L1581 348L1551 348L1551 318L1554 318A27 27 0 0 0 1581 345Z" fill="black"/>
-<path d="M1803 414C1803 428.912 1790.91 441 1776 441H1521C1506.09 441 1494 428.912 1494 414V388C1494 373.088 1506.09 361 1521 361H1776C1790.91 361 1803 373.088 1803 388V414Z" fill="white"/>
-<path d="M1521 406C1506.09 406 1494 393.912 1494 379V47C1494 32.0883 1506.09 20 1521 20H1547C1561.91 20 1574 32.0883 1574 47V379C1574 393.912 1561.91 406 1547 406H1521Z" fill="white"/>
-<path d="M1601 361L1601 364L1571 364L1571 334L1574 334A27 27 0 0 0 1601 361Z" fill="white"/>
+<path d="M1803 414C1803 428.912 1790.91 441 1776 441H1521C1506.09 441 1494 428.912 1494 414V388C1494 373.088 1506.09 361 1521 361H1776C1790.91 361 1803 373.088 1803 388V414Z" fill="currentColor"/>
+<path d="M1521 406C1506.09 406 1494 393.912 1494 379V47C1494 32.0883 1506.09 20 1521 20H1547C1561.91 20 1574 32.0883 1574 47V379C1574 393.912 1561.91 406 1547 406H1521Z" fill="currentColor"/>
+<path d="M1601 361L1601 364L1571 364L1571 334L1574 334A27 27 0 0 0 1601 361Z" fill="currentColor"/>
 </g>
 <g id="shade-o">
 <path d="M2233 273C2233 355.29 2166.29 422 2084 422C2001.71 422 1935 355.29 1935 273C1935 190.71 2001.71 124 2084 124C2166.29 124 2233 190.71 2233 273Z" fill="black" stroke="black" stroke-width="2"/>
-<circle cx="2106" cy="291" r="150" fill="white"/>
+<circle cx="2106" cy="291" r="150" fill="currentColor"/>
 </g>
 <g id="shade-g">
 <use xlink:href="#stroke12_26_101" fill="black"/>
 <path d="M2686 157C2686 74.7096 2619.29 8 2537 8C2454.71 8 2388 74.7096 2388 157C2388 239.29 2454.71 306 2537 306C2619.29 306 2686 239.29 2686 157Z" fill="black" stroke="black" stroke-width="2"/>
 <path d="M2721 399C2735.91 399 2748 386.912 2748 372V27C2748 12.0883 2735.91 3.05176e-05 2721 3.05176e-05H2695C2680.09 3.05176e-05 2668 12.0883 2668 27V372C2668 386.912 2680.09 399 2695 399H2721Z" fill="black"/>
 <path d="M2641 346L2641 349L2671 349L2671 319L2668 319A27 27 0 0 1 2641 346Z" fill="black"/>
-<path d="M2454 414C2454 428.912 2466.09 441 2481 441H2736C2750.91 441 2763 428.912 2763 414V388C2763 373.088 2750.91 361 2736 361H2481C2466.09 361 2454 373.088 2454 388V414Z" fill="white"/>
-<path d="M2736 406C2750.91 406 2763 393.912 2763 379V47C2763 32.0883 2750.91 20 2736 20H2710C2695.09 20 2683 32.0883 2683 47V379C2683 393.912 2695.09 406 2710 406H2736Z" fill="white"/>
-<circle cx="150" cy="150" r="150" transform="matrix(1 0 0 -1 2407 320)" fill="white"/>
-<path d="M2656 361L2656 364L2686 364L2686 334L2683 334A27 27 0 0 1 2656 361Z" fill="white"/>
+<path d="M2454 414C2454 428.912 2466.09 441 2481 441H2736C2750.91 441 2763 428.912 2763 414V388C2763 373.088 2750.91 361 2736 361H2481C2466.09 361 2454 373.088 2454 388V414Z" fill="currentColor"/>
+<path d="M2736 406C2750.91 406 2763 393.912 2763 379V47C2763 32.0883 2750.91 20 2736 20H2710C2695.09 20 2683 32.0883 2683 47V379C2683 393.912 2695.09 406 2710 406H2736Z" fill="currentColor"/>
+<circle cx="150" cy="150" r="150" transform="matrix(1 0 0 -1 2407 320)" fill="currentColor"/>
+<path d="M2656 361L2656 364L2686 364L2686 334L2683 334A27 27 0 0 1 2656 361Z" fill="currentColor"/>
 </g>
 <g id="shade-d">
 <rect x="258" y="-16" width="80" height="426" rx="27" fill="black"/>
 <circle cx="128" cy="253" r="150" fill="black"/>
-<rect x="276" y="0" width="80" height="421" rx="27" fill="white"/>
-<circle cx="150" cy="271" r="150" fill="white"/>
+<rect x="276" y="0" width="80" height="421" rx="27" fill="currentColor"/>
+<circle cx="150" cy="271" r="150" fill="currentColor"/>
 </g>
 <g id="shade-e">
 <rect x="-18" y="-16" width="80" height="421" rx="27" fill="black"/>
 <rect x="-18" y="325" width="309" height="80" rx="27" fill="black"/>
 <circle cx="184" cy="132" r="150" fill="black"/>
 <path d="M89 325L89 328L59 328L59 298L62 298A27 27 0 0 0 89 325Z" fill="black"/>
-<rect x="0" y="0" width="80" height="421" rx="27" fill="white"/>
-<rect x="0" y="341" width="309" height="80" rx="27" fill="white"/>
-<circle cx="206" cy="150" r="150" fill="white"/>
-<path d="M107 341L107 344L77 344L77 314L80 314A27 27 0 0 0 107 341Z" fill="white"/>
+<rect x="0" y="0" width="80" height="421" rx="27" fill="currentColor"/>
+<rect x="0" y="341" width="309" height="80" rx="27" fill="currentColor"/>
+<circle cx="206" cy="150" r="150" fill="currentColor"/>
+<path d="M107 341L107 344L77 344L77 314L80 314A27 27 0 0 0 107 341Z" fill="currentColor"/>
 </g>
 <g id="shade-s">
 <rect x="-18" y="-16" width="309" height="80" rx="27" fill="black"/>
@@ -1154,25 +1589,33 @@
 <path d="M89 154.5L89 157.5L59 157.5L59 127.5L62 127.5A27 27 0 0 0 89 154.5Z" fill="black"/>
 <path d="M184 234.5L184 231.5L214 231.5L214 261.5L211 261.5A27 27 0 0 0 184 234.5Z" fill="black"/>
 <path d="M184 325L184 328L214 328L214 298L211 298A27 27 0 0 1 184 325Z" fill="black"/>
-<rect x="0" y="0" width="309" height="80" rx="27" fill="white"/>
-<rect x="0" y="0" width="80" height="250.5" rx="27" fill="white"/>
-<rect x="0" y="170.5" width="309" height="80" rx="27" fill="white"/>
-<rect x="229" y="170.5" width="80" height="250.5" rx="27" fill="white"/>
-<rect x="0" y="341" width="309" height="80" rx="27" fill="white"/>
-<path d="M107 80L107 77L77 77L77 107L80 107A27 27 0 0 1 107 80Z" fill="white"/>
-<path d="M107 170.5L107 173.5L77 173.5L77 143.5L80 143.5A27 27 0 0 0 107 170.5Z" fill="white"/>
-<path d="M202 250.5L202 247.5L232 247.5L232 277.5L229 277.5A27 27 0 0 0 202 250.5Z" fill="white"/>
-<path d="M202 341L202 344L232 344L232 314L229 314A27 27 0 0 1 202 341Z" fill="white"/>
+<rect x="0" y="0" width="309" height="80" rx="27" fill="currentColor"/>
+<rect x="0" y="0" width="80" height="250.5" rx="27" fill="currentColor"/>
+<rect x="0" y="170.5" width="309" height="80" rx="27" fill="currentColor"/>
+<rect x="229" y="170.5" width="80" height="250.5" rx="27" fill="currentColor"/>
+<rect x="0" y="341" width="309" height="80" rx="27" fill="currentColor"/>
+<path d="M107 80L107 77L77 77L77 107L80 107A27 27 0 0 1 107 80Z" fill="currentColor"/>
+<path d="M107 170.5L107 173.5L77 173.5L77 143.5L80 143.5A27 27 0 0 0 107 170.5Z" fill="currentColor"/>
+<path d="M202 250.5L202 247.5L232 247.5L232 277.5L229 277.5A27 27 0 0 0 202 250.5Z" fill="currentColor"/>
+<path d="M202 341L202 344L232 344L232 314L229 314A27 27 0 0 1 202 341Z" fill="currentColor"/>
 </g>
 <g id="shade-t">
-<rect x="-18" y="-16" width="309" height="80" rx="27" fill="black"/>
-<rect x="96.5" y="-16" width="80" height="426" rx="27" fill="black"/>
-<path d="M69.5 64L69.5 61L99.5 61L99.5 91L96.5 91A27 27 0 0 0 69.5 64Z" fill="black"/>
-<path d="M203.5 64L203.5 61L173.5 61L173.5 91L176.5 91A27 27 0 0 1 203.5 64Z" fill="black"/>
-<rect x="0" y="0" width="309" height="80" rx="27" fill="white"/>
-<rect x="114.5" y="0" width="80" height="421" rx="27" fill="white"/>
-<path d="M87.5 80L87.5 77L117.5 77L117.5 107L114.5 107A27 27 0 0 0 87.5 80Z" fill="white"/>
-<path d="M221.5 80L221.5 77L191.5 77L191.5 107L194.5 107A27 27 0 0 1 221.5 80Z" fill="white"/>
+<rect x="-18" y="89" width="280" height="80" rx="27" fill="black"/>
+<rect x="82" y="-16" width="80" height="421" rx="27" fill="black"/>
+<rect x="82" y="325" width="209" height="80" rx="27" fill="black"/>
+<path d="M55 89L55 92L85 92L85 62L82 62A27 27 0 0 1 55 89Z" fill="black"/>
+<path d="M189 89L189 92L159 92L159 62L162 62A27 27 0 0 0 189 89Z" fill="black"/>
+<path d="M55 169L55 166L85 166L85 196L82 196A27 27 0 0 0 55 169Z" fill="black"/>
+<path d="M189 169L189 166L159 166L159 196L162 196A27 27 0 0 1 189 169Z" fill="black"/>
+<path d="M189 325L189 328L159 328L159 298L162 298A27 27 0 0 0 189 325Z" fill="black"/>
+<rect x="0" y="105" width="280" height="80" rx="27" fill="currentColor"/>
+<rect x="100" y="0" width="80" height="421" rx="27" fill="currentColor"/>
+<rect x="100" y="341" width="209" height="80" rx="27" fill="currentColor"/>
+<path d="M73 105L73 108L103 108L103 78L100 78A27 27 0 0 1 73 105Z" fill="currentColor"/>
+<path d="M207 105L207 108L177 108L177 78L180 78A27 27 0 0 0 207 105Z" fill="currentColor"/>
+<path d="M73 185L73 182L103 182L103 212L100 212A27 27 0 0 0 73 185Z" fill="currentColor"/>
+<path d="M207 185L207 182L177 182L177 212L180 212A27 27 0 0 1 207 185Z" fill="currentColor"/>
+<path d="M207 341L207 344L177 344L177 314L180 314A27 27 0 0 0 207 341Z" fill="currentColor"/>
 </g>
 <g id="shade-u">
 <rect x="-18" y="-16" width="80" height="421" rx="27" fill="black"/>
@@ -1180,17 +1623,17 @@
 <rect x="-18" y="325" width="309" height="80" rx="27" fill="black"/>
 <path d="M89 325L89 328L59 328L59 298L62 298A27 27 0 0 0 89 325Z" fill="black"/>
 <path d="M184 325L184 328L214 328L214 298L211 298A27 27 0 0 1 184 325Z" fill="black"/>
-<rect x="0" y="0" width="80" height="421" rx="27" fill="white"/>
-<rect x="229" y="0" width="80" height="421" rx="27" fill="white"/>
-<rect x="0" y="341" width="309" height="80" rx="27" fill="white"/>
-<path d="M107 341L107 344L77 344L77 314L80 314A27 27 0 0 0 107 341Z" fill="white"/>
-<path d="M202 341L202 344L232 344L232 314L229 314A27 27 0 0 1 202 341Z" fill="white"/>
+<rect x="0" y="0" width="80" height="421" rx="27" fill="currentColor"/>
+<rect x="229" y="0" width="80" height="421" rx="27" fill="currentColor"/>
+<rect x="0" y="341" width="309" height="80" rx="27" fill="currentColor"/>
+<path d="M107 341L107 344L77 344L77 314L80 314A27 27 0 0 0 107 341Z" fill="currentColor"/>
+<path d="M202 341L202 344L232 344L232 314L229 314A27 27 0 0 1 202 341Z" fill="currentColor"/>
 </g>
 <g id="shade-i">
 <rect x="-18" y="-16" width="80" height="80" rx="27" fill="black"/>
 <rect x="-18" y="105" width="80" height="305" rx="27" fill="black"/>
-<rect x="0" y="0" width="80" height="80" rx="27" fill="white"/>
-<rect x="0" y="121" width="80" height="300" rx="27" fill="white"/>
+<rect x="0" y="0" width="80" height="80" rx="27" fill="currentColor"/>
+<rect x="0" y="121" width="80" height="300" rx="27" fill="currentColor"/>
 </g>
 </defs>
 <rect class="plate" fill="#000" opacity="0"/>
@@ -1211,7 +1654,12 @@
 <g class="glyph"><use xlink:href="#shade-u" transform="translate(1285.5 1392)"/><use class="lines" xlink:href="#glyph-u" transform="translate(1285.5 1392)"/></g>
 <g class="glyph"><use xlink:href="#shade-d" transform="translate(1768 1392)"/><use class="lines" xlink:href="#glyph-d" transform="translate(1768 1392)"/></g>
 <g class="glyph"><use xlink:href="#shade-i" transform="translate(2412 1392)"/><use class="lines" xlink:href="#glyph-i" transform="translate(2412 1392)"/></g>
-<g class="glyph"><use xlink:href="#shade-o" transform="translate(852 1372)"/><use class="lines" xlink:href="#glyph-o" transform="translate(852 1372)"/></g>
+<!-- data-sink: in the opening the letters are the colour of the screen, so all you see of each is its dark side.
+     A round letter's dark side ends higher up than a straight letter's, which made this o look as if it stood
+     above the line. So it starts out this many of the logo's units lower, where what you see of it ends level
+     with the i and the d beside it. Its place in the boxed logo is not changed. (The same attribute on any other
+     letter's line sets that letter lower too.) -->
+<g class="glyph" data-sink="33"><use xlink:href="#shade-o" transform="translate(852 1372)"/><use class="lines" xlink:href="#glyph-o" transform="translate(852 1372)"/></g>
 </svg>
 
 <!-- ==== floating above everything: the logo's place, the line, and the app logos ==== -->
@@ -1220,17 +1668,26 @@
   <p class="tagline">lovingly crafted digital artifacts for the discerning and the obsessed</p>
   <!-- To add an app: add its section above, one link here pointing at the section's id, and one tile in the
        closing grid (<nav class="grid">, just above). Keep all three in the same order. -->
-  <nav class="dock" aria-label="Apps">
-    <!-- PARKED 3 of 3: golfa..'s logo. Delete the two <template> lines around it to bring it back. -->
-    <template>
-    <a href="#golfa" title="golfa.." aria-label="golfa.." style="--shape: url(/golfa/assets/golfer.svg); --fit: 100%"></a>
-    </template>
-    <a href="#roam" title="roam" aria-label="roam" style="--shape: url(/roam/sphere-shape.png); --fit: 82%"></a>
-    <a href="#way" title="WAY" aria-label="WAY" style="--shape: url(/way/mark.svg); --fit: 82%"></a>
-    <a href="#hew" title="Hew" aria-label="Hew" style="--shape: url(/hew/icon-shape.svg); --fit: 72%"></a>
-    <a href="#lodge" title="LODGE" aria-label="LODGE" style="--shape: url(/LODGE/horns.png); --fit: 86%"></a>
-    <a href="#summed" title="Summed." aria-label="Summed." style="--shape: url(/Summed/s-shape.png); --fit: 62%"></a>
-  </nav>
+  <div class="tray">
+    <nav class="dock" aria-label="Apps">
+      <!-- PARKED 3 of 3: golfa..'s logo. Delete the two <template> lines around it to bring it back. -->
+      <template>
+      <a href="#golfa" title="golfa.." aria-label="golfa.." style="--shape: url(/golfa/assets/golfer.svg); --fit: 100%"></a>
+      </template>
+      <a href="#roam" title="roam" aria-label="roam" style="--shape: url(/roam/sphere-shape.png); --fit: 82%"></a>
+      <a href="#way" title="WAY" aria-label="WAY" style="--shape: url(/way/mark.svg); --fit: 82%"></a>
+      <a href="#hew" title="Hew" aria-label="Hew" style="--shape: url(/hew/icon-shape.svg); --fit: 72%"></a>
+      <a href="#lodge" title="LODGE" aria-label="LODGE" style="--shape: url(/LODGE/horns.svg); --fit: 86%"></a>
+      <!-- Summed's S. is narrow, so it has more air at its sides than the other logos. --tuck draws it, and
+           Spell after it, a little to the left (a share of the logo's own width), which makes every gap
+           between two logos about the same. A logo added after these needs Spell's --tuck too. -->
+      <a href="#summed" title="Summed." aria-label="Summed." style="--shape: url(/Summed/s-shape.png); --fit: 62%; --tuck: 15.4%"></a>
+      <a href="#spell" title="Spell" aria-label="Spell" style="--shape: url(/Spell/icon-shape.svg); --fit: 72%; --tuck: 33.6%"></a>
+    </nav>
+    <!-- The studio's legal name and the year it was formed, on one line. It shows only at the very end of the page, after
+         the app logos have left the footer for the closing grid. -->
+    <p class="legal"><span>analog design studio LLC · est. 2026</span></p>
+  </div>
 </footer>
 
 <script>
@@ -1264,7 +1721,9 @@
   var letters = [].slice.call(light.querySelectorAll('span:not(.space)'));
   var base = document.querySelector('.base');
   var dock = [].slice.call(document.querySelectorAll('.dock a'));
+  var legal = document.querySelector('.legal'), root = document.documentElement;
   var FADE = 0.45;              // letters fade over this share of the screen's height
+  var LAST = 0.2;               // the legal line arrives over this much scrolling (in screens) at the very end of the page
   var lightTop, lightHeight, letterTops, letterSize;
 
   function measure() {
@@ -1307,6 +1766,15 @@
     // light up the logo of the app on screen
     var here = sections[sectionAt(rects, vh / 2)].id;
     dock.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + here); });
+
+    // the legal line: nothing until the last stretch of the page, all there at the very end
+    var toGo = (root.scrollHeight - vh - scrolled) / vh, there = 1 - ease(toGo / LAST);
+    legal.style.opacity = there.toFixed(3);
+    legal.style.visibility = there > 0.001 ? 'visible' : 'hidden';
+
+    // behind everything is the page's own background, seen if you pull past the top or bottom of the page:
+    // near the top it matches the opening screen, everywhere else it is white, like the closing one
+    root.style.backgroundColor = scrolled < vh ? sections[0].bg : '';
   }
 
   /* ------------------------------------------------------------------
@@ -1324,7 +1792,8 @@
   var glyphs = [].map.call(logo.querySelectorAll('.glyph'), function (g, i) {
     var use = g.firstElementChild, box = use.getBBox();
     var move = /translate\(\s*([-\d.]+)[ ,]+([-\d.]+)/.exec(use.getAttribute('transform'));
-    return { g: g, line: Math.floor(i / 6), w: box.width, h: box.height, cx: box.x + (+move[1]) + box.width / 2, cy: box.y + (+move[2]) + box.height / 2 };
+    return { g: g, line: Math.floor(i / 6), w: box.width, h: box.height, cx: box.x + (+move[1]) + box.width / 2, cy: box.y + (+move[2]) + box.height / 2,
+             sink: +g.getAttribute('data-sink') || 0 };       // how much lower than its row's line the letter starts out (see the letters' markup)
   });
   [0, 1, 2].forEach(function (line) {       // each letter's place along its word
     glyphs.filter(function (g) { return g.line === line; }).sort(function (a, b) { return a.cx - b.cx; }).forEach(function (g, col) { g.col = col; });
@@ -1342,7 +1811,8 @@
     opening.k1 = slot.height / LOGO_HEIGHT;
     glyphs.forEach(function (g) {
       var col = tall ? g.line : g.col, row = tall ? g.col : g.line;
-      g.x0 = left + (col + 0.5) * cw; g.y0 = top + (row + 0.5) * ch;                       // spread out
+      g.x0 = left + (col + 0.5) * cw;                                                      // spread out,
+      g.y0 = top + (row + 0.5) * ch + opening.k0 * ((tallest - g.h) / 2 + g.sink);         // standing on its row's line (the two o's are shorter than the rest)
       g.x1 = slot.left + opening.k1 * g.cx; g.y1 = slot.top + opening.k1 * g.cy;           // in the logo
     });
     plate.setAttribute('x', slot.left); plate.setAttribute('y', slot.top);
@@ -1563,6 +2033,8 @@
         st.setProperty('--on', on.toFixed(4));
         st.setProperty('--u', clamp((t - start) / (end - start) * 2 - 1, -1, 1).toFixed(4));
         st.setProperty('--r', clamp((t - it.a) / (it.b - it.a), 0, 1).toFixed(4));
+        st.setProperty('--arrive', clamp((t - start) / it.fin, 0, 1).toFixed(4));     // --in and --out again, in step with the scrolling (no easing)
+        st.setProperty('--leave', clamp((t - it.b) / it.fout, 0, 1).toFixed(4));
         st.visibility = on > 0.001 ? 'visible' : 'hidden';
         it.el.classList.toggle('settled', on > 0.999);
       });

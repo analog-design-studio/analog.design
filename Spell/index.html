@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spell — bespoke weather windows</title>
+<meta name="description" content="Spell watches the forecast for the weather you need, at the place you choose, and tells you ahead of time when a long-enough stretch of it is coming. No account. Support, privacy policy and terms of use.">
+<link rel="icon" href="/Spell/icon.png" type="image/png">
+<style>
+  /* Spell's own colours, from the app: the deep blue of its night sky, white type, and the blue of the window in its icon. */
+  :root { color-scheme: dark; --bg: #060B19; --ink: #F4F6FB; --dim: #A9B3C9; --line: rgba(150,170,210,0.28); --accent: #6FB2EE; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  html, body { background: var(--bg); color: var(--ink); }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  main {
+    width: 100%;                  /* always the full width of the window, whatever its size */
+    padding: 72px 48px 96px;      /* same gutter as the home page */
+    flex: 1;
+  }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px 24px; flex-wrap: wrap; margin-bottom: 64px; }
+  .mark { display: block; }
+  .store {
+    display: inline-block;
+    padding: 13px 20px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .store:hover { opacity: 0.85; }
+  .soon {
+    display: inline-block;
+    padding: 11px 16px;
+    border: 1px solid currentColor;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 20px;
+  }
+  p { font-size: clamp(16px, 0.55vw + 10px, 30px); line-height: 1.55; margin-bottom: 24px; }
+  p.lead { font-size: clamp(21px, 1.2vw + 12px, 52px); line-height: 1.4; font-weight: 300; margin-bottom: 40px; }
+  p.lead strong { font-weight: 700; }
+
+  /* sections: Support, Privacy policy, Terms of use */
+  section { padding-top: 96px; }
+  section > .eyebrow { margin-bottom: 40px; }
+  section > h1 + h2 { margin-top: 32px; }
+  h1 { font-weight: 700; font-size: clamp(28px, 1.6vw + 16px, 44px); line-height: 1; letter-spacing: -0.035em; margin-bottom: 12px; }
+  h2 {
+    font-size: clamp(18px, 0.6vw + 12px, 24px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 48px 0 14px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  ul, ol { margin: 0 0 24px 1.2em; }
+  li { font-size: clamp(16px, 0.55vw + 10px, 30px); line-height: 1.55; margin-bottom: 10px; }
+  li::marker { color: var(--accent); }
+  li > ul { margin-top: 10px; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--dim); }
+  a:hover { text-decoration-color: var(--ink); }
+
+  /* ---- analog design studio logo, bottom left, on every page --------- */
+  footer { width: 100%; padding: 0 48px 48px; }
+  .wordmark { display: inline-block; }
+  .wordmark img { display: block; height: clamp(64px, 8vw, 104px); width: auto; }
+  @media (max-width: 640px) { main { padding: 48px 24px 64px; } footer { padding: 0 24px 32px; } }
+
+  /* Spell's type, as in the app: the system face in light weights. On Apple devices that is San Francisco;
+     elsewhere the nearest match. Headlines are the lightest; reading text is regular, so that pages of
+     terms stay easy to read; the bold passages in the terms stay clearly bold. */
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  p.lead { font-weight: 200; letter-spacing: -0.01em; }
+  p.lead strong { font-weight: 500; }
+  h1 { font-weight: 200; font-size: clamp(38px, 2.6vw + 18px, 64px); letter-spacing: -0.02em; }
+  h2 { font-weight: 500; letter-spacing: -0.01em; }
+  strong { font-weight: 600; }
+  .eyebrow { font-weight: 400; letter-spacing: 0.18em; }
+  .soon { font-weight: 400; letter-spacing: 0.18em; }
+
+  /* The top of the page is the app's icon, opened out: the storm across the whole width, fading down into
+     the page, the word Spell at the top left and, opposite it at the top right, the window of blue sky. */
+  body { position: relative; }
+  main, footer { position: relative; z-index: 1; }
+  .storm {
+    position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: clamp(420px, 70vh, 860px); overflow: hidden; pointer-events: none;
+    -webkit-mask-image: linear-gradient(#000, #000 28%, transparent);
+            mask-image: linear-gradient(#000, #000 28%, transparent);
+  }
+  .storm img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+  /* header: Spell on the left; the App Store button and the window on the right */
+  .top { justify-content: flex-end; align-items: flex-start; flex-wrap: nowrap; margin-bottom: clamp(72px, 22vh, 240px); --pane: clamp(88px, 11vw, 168px); }
+  .mark { margin-right: auto; color: var(--ink); text-decoration: none; font-weight: 200; font-size: clamp(46px, 5.4vw, 88px); line-height: 0.9; letter-spacing: -0.03em; text-shadow: 0 0 18px rgba(4, 8, 20, 0.45); }
+  .top .store { margin-top: calc(var(--pane) * 0.1); border-radius: 99px; font-weight: 600; }
+  /* the window: a square of the app's clear-day sky with rounded corners and a fine bright edge, as in the icon.
+     (sky.webp is taller than the window; the icon's own view is the middle of it.) */
+  .pane { position: relative; flex: none; display: block; width: var(--pane); height: var(--pane); border-radius: 21.6%; overflow: hidden; box-shadow: 0 14px 44px rgba(2, 6, 16, 0.5); }
+  .pane img { position: absolute; left: 0; top: -32.61%; width: 100%; height: 165.22%; }
+  .pane::after { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.38), inset 0 1.5px 1px rgba(255, 255, 255, 0.6), inset 0 -6px 10px rgba(20, 60, 110, 0.18); }
+  p.lead, .top + .eyebrow { text-shadow: 0 0 22px rgba(4, 8, 20, 0.6); }
+  .top + .eyebrow { color: var(--ink); opacity: 0.86; }
+  @media (max-width: 640px) {
+    /* on a phone the window keeps the top right corner and the button takes a line of its own under both */
+    .top { display: grid; grid-template-columns: 1fr auto; gap: 16px; }
+    .mark { grid-column: 1; grid-row: 1; margin: 0; }
+    .pane { grid-column: 2; grid-row: 1; }
+    .top .store { grid-column: 1 / -1; grid-row: 2; justify-self: start; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<!-- The storm comes in three sizes; each screen takes the smallest one that is sharp on it. -->
+<div class="storm" aria-hidden="true"><img src="/Spell/storm-2048.webp" srcset="/Spell/storm-2048.webp 2048w, /Spell/storm-3200.webp 3200w, /Spell/storm-4096.webp 4096w" sizes="(max-aspect-ratio: 7/10) 70vh, 100vw" alt=""></div>
+<main>
+  <header class="top">
+    <a class="mark" href="/Spell/">Spell</a>
+    <a class="store" href="https://apps.apple.com/us/app/spell-bespoke-weather-windows/id6847337104">Download from the App Store</a>
+    <span class="pane"><img src="/Spell/sky.webp" alt="A window of blue sky"></span>
+  </header>
+
+  <p class="eyebrow">Spell for iPhone · iOS 26 and later</p>
+
+  <p class="lead"><strong>Spell</strong> watches the forecast for the weather you need, at the place you choose, and tells you ahead of time when a long-enough stretch of it is coming. Save a Window, such as five dry, calm hours for golf, and Spell sends a notification before it opens and another if it closes or moves. No account. Your Windows are stored only on your iPhone.</p>
+  <p><strong>A window is an estimate from a forecast, not a promise and not a safety check.</strong> Forecasts are often wrong and change without notice, and an alert from Spell can be late or never arrive. Spell doesn't know whether it is safe to go out. Check official forecasts and warnings, and look at the sky, before you go.</p>
+  <p><strong>Requirements:</strong> iPhone with iOS 26 or later. Forecasts come from Apple Weather and need an internet connection. The price is shown on Spell's App Store page. The first time Spell opens, it asks you to accept the Terms and Privacy Policy below. Spell can't be used without accepting.</p>
+
+  <!-- ================================================================ -->
+  <section id="support">
+    <h1>Support</h1>
+
+    <h2>Read this first</h2>
+    <ul>
+      <li>Spell reads Apple Weather's hourly forecast and compares it with the limits you set. It adds no weather knowledge of its own.</li>
+      <li>A window means the forecast met your limits the last time Spell checked. It doesn't mean the weather will turn out that way, and it never means it is safe to go.</li>
+      <li>Spell is not a warning service. It shows a weather alert when Apple Weather reports one for the place, and it marks windows whose forecast has dangerous weather such as thunderstorms. It can miss an alert or show it late, and a window with no mark can still be dangerous. It knows nothing about floods, ice, fire, avalanches, or the ground and water where you are.</li>
+      <li>Spell has no tides, swell, currents or water temperature. For anything on or near the water, use marine forecasts and tide tables.</li>
+      <li>Alerts can arrive late or not at all. iOS decides when Spell may check the forecast in the background.</li>
+      <li>The limits an activity fills in are starting points for you to change. They are not safety limits.</li>
+      <li>Never rely on Spell where being wrong could hurt someone or cost you money.</li>
+    </ul>
+
+    <h2>Before you start</h2>
+    <ul>
+      <li>The first time Spell opens, it shows three warnings and asks you to accept the Terms and Privacy Policy. Spell can't be used until you tap Accept.</li>
+      <li>If the terms change, Spell asks again.</li>
+      <li>Settings shows when you accepted and which version of the terms. That record is kept only on your iPhone.</li>
+      <li>After you accept, iOS asks for your location, so the sky on Home can show the weather where you are. You can decline.</li>
+    </ul>
+
+    <h2>Making a Window</h2>
+    <ul>
+      <li>Tap the plus. A Window is an activity at a place, the weather it needs, how long that weather has to last, and how far ahead you want to be told.</li>
+      <li>Name it if you like. The name follows the words "Window for". Left blank, it reads like "Golf in Gearhart".</li>
+      <li>Pick an activity: Golf, Run, Hike, Ride, Surf, Paddle, Fish, Dog walk, Garden, Paint, Photos or Stargaze. Tap the plus at the end of the row to add your own, and Spell keeps it for later Windows.</li>
+      <li>Picking an activity fills in starting conditions while the conditions are untouched. Golf, for example, starts at a chance of rain of 20% or less, wind of 15 mph or less, daylight, and 5 hours. They are a starting point, not advice. Check them and change them to suit you and the place.</li>
+      <li>Save needs a place and at least one advance notice.</li>
+    </ul>
+
+    <h2>Places</h2>
+    <ul>
+      <li>Search for a town, course, beach or trailhead, drop a pin on the map, or type a latitude and longitude. You can give the place your own name.</li>
+      <li><strong>Use current location</strong> makes a Window that follows your phone. It reads like "Golf where you are".</li>
+      <li>With Location set to Always, that Window keeps up while Spell is closed. With While Using, it catches up each time you open Spell.</li>
+      <li>Times are shown in the place's own time zone.</li>
+    </ul>
+
+    <h2>Conditions</h2>
+    <ul>
+      <li>Anything left on Auto is ignored. A new Window with everything on Auto matches any weather except the hours its two starting rules leave out.</li>
+      <li>The first rows are chance of rain, wind, gusts, temperature, feels like, cloud cover, light (daylight or after dark), hours of day and days.</li>
+      <li><strong>Everything else</strong> adds rain amount, snowfall, humidity, dew point, visibility, UV index, pressure, low, mid and high cloud, sky, wind direction, precipitation type, pressure trend, sunrise, solar noon or sunset inside the window, moon phase, and moon up or down.</li>
+      <li><strong>Two rules start on for every Window.</strong> "Skip hours with dangerous weather" leaves out any hour whose forecast has thunderstorms, hail, freezing rain, heavy or blowing snow, smoke, blowing dust, very strong wind, or extreme heat or cold. "Skip the next day during a severe alert" leaves out the next 24 hours while a severe weather alert is in force for the place. Spell doesn't know which hours an alert covers. If you switch a rule off, Spell can count those hours as a window, and it marks them with a warning.</li>
+      <li>Tides and swell are marked "Not in Spell". Spell has no tide, swell or water data, and a window says nothing about the water.</li>
+      <li>Units follow your iPhone's region: miles per hour, inches and Fahrenheit in the United States, metric elsewhere.</li>
+    </ul>
+
+    <h2>Window length and advance notice</h2>
+    <ul>
+      <li>Windows start and end on the hour. The shortest length you can ask for is 1 hour and the longest is 48.</li>
+      <li>Spell looks ten days ahead.</li>
+      <li>Advance notice can be at the start, or 30 minutes, 1, 2, 3, 6 or 12 hours, or 1 or 2 days before. Pick as many as you like.</li>
+    </ul>
+
+    <h2>Reading Home</h2>
+    <ul>
+      <li>Saved Windows sit on a wheel, soonest window first. The line under each name says "Open now", a day and time such as "Sat 2 PM", or "None in sight".</li>
+      <li>Tap a Window for a card listing every window in the next ten days. With none, the card shows the closest stretch and what is mostly holding it back. When a weather alert has been issued for the place, the card shows it with the agency that issued it, and puts a warning under each window it may affect. Every card carries a caution that a window is an estimate, not a safety check. Tap Edit to change the Window, or tap the sky to close the card.</li>
+      <li>Touch and hold a Window for the same card with Add to Calendar, Edit and Delete. Delete asks first.</li>
+      <li>The map and bike-wheel icons filter by place and by activity. Each appears once you have a second place or activity.</li>
+      <li>The two dots under the plus open Settings.</li>
+    </ul>
+
+    <h2>Notifications</h2>
+    <ul>
+      <li>iOS asks for permission the first time you save a Window.</li>
+      <li><strong>A window is coming:</strong> sent at each advance notice you chose. If a window appears after its notice time has passed, Spell sends one notice straight away. Each one ends "Forecasts can be wrong. Check conditions before you go."</li>
+      <li><strong>A window has closed:</strong> a window you were told about no longer holds. If a weather alert or dangerous weather is the reason, the notification says so.</li>
+      <li><strong>A window has moved:</strong> it now starts at a different time, or ends earlier, by half an hour or more. Spell sends at most one of these per Window every two hours.</li>
+      <li><strong>Dangerous weather in a window:</strong> a weather alert has been issued, or dangerous weather is now in the forecast, for one of your windows. An alert is named with the agency that issued it.</li>
+      <li><strong>Forecasts are a day old:</strong> sent once, without sound, if Spell hasn't been able to check the weather for a day. It never arrives between 8 pm and 9 am.</li>
+      <li>Settings has one switch for all notifications and one for each kind. It also shows when the forecast was last checked.</li>
+      <li>Spell checks the forecast every ten minutes while it is open. When it is closed, iOS decides when it may check, usually every few hours and sometimes much less often.</li>
+      <li>Swiping Spell away in the app switcher stops the checking until you open it again. So do Low Power Mode and turning off Background App Refresh.</li>
+      <li>Alerts already scheduled still arrive, but they come from the last forecast Spell read. One can arrive for a window that no longer holds.</li>
+      <li>iOS allows 64 waiting notifications. Spell keeps the soonest 60.</li>
+      <li>Tapping an alert opens Home, not the Window it is about.</li>
+      <li>Notifications show the Window's name and place, and they can appear on your Lock Screen.</li>
+    </ul>
+
+    <h2>Calendar</h2>
+    <ul>
+      <li><strong>Put Windows on my calendar</strong> is off until you turn it on in Settings. Each window Spell finds becomes an event in your default calendar. Spell moves the event when the window moves and removes it when the window closes or you delete the Window.</li>
+      <li>An event you delete isn't put back while that window lasts. An event for a window that has started is left alone. Turning the setting off removes the events that haven't started. Spell changes or removes only events that still carry its line "Weather window found by Spell." in their notes. If you take that line out, Spell treats the event as yours and leaves it alone. If you edit the event and leave the line in, Spell still moves or removes it when the forecast changes.</li>
+      <li><strong>When I'm already booked</strong> has two choices. "Leave that time out" cuts booked time out of windows. "Book over it" finds windows whatever is on your calendar. All-day events and events marked free don't count as booked.</li>
+      <li>Both settings need full access to your calendar. With the first setting off, Add to Calendar on the touch-and-hold card adds one window and needs only permission to add events.</li>
+      <li>Spell marks its events as free where your calendar allows it. If that calendar is shared, the people you share it with can see the event's name and place.</li>
+    </ul>
+
+    <h2>The sky</h2>
+    <ul>
+      <li>The background shows the weather right now where your phone is, or at the place chosen in the Place filter. With location off, it follows the clock.</li>
+      <li>At night the moon is shown in tonight's phase. It is drawn large and centred, not where it is in the sky.</li>
+      <li>On a clear night with the moon down, Spell draws the stars and follows where your phone points. The bright stars are real. The faint ones are decoration. Planets aren't drawn. Don't use it to find your way.</li>
+    </ul>
+
+    <h2>Your data</h2>
+    <ul>
+      <li>Everything is stored only on your iPhone and is included in its iCloud or computer backup. There is no account and no sync between devices.</li>
+      <li>If you delete Spell, your Windows are deleted too. We have no copy and can't recover them. Events already on your calendar stay there.</li>
+      <li>If Spell can't open or save your Windows, it says so on Home. A file it can't read is kept on your iPhone, not deleted.</li>
+    </ul>
+
+    <h2>Troubleshooting</h2>
+    <ul>
+      <li><strong>"The forecast could not be reached. Spell will keep trying."</strong> Forecasts need an internet connection. Alerts already scheduled stay as they were.</li>
+      <li><strong>"Alerts are off, so Spell cannot tell you about a window. Tap to fix."</strong> Notifications are blocked in the iPhone's Settings. Tap the notice, then Open iPhone Settings.</li>
+      <li><strong>No alerts are arriving.</strong> Check the switches in Spell's Settings, your Focus, Background App Refresh and Low Power Mode, and don't swipe Spell away.</li>
+      <li><strong>A Window says "None in sight".</strong> Tap it to see the closest stretch and what is holding it back, then loosen that limit. The two rules that start on can also hold a window back.</li>
+      <li><strong>A Window that follows my phone is behind.</strong> Set Location to Always in Spell's Settings, or open Spell when you arrive.</li>
+      <li><strong>Calendar events are missing or doubled.</strong> Turn "Put Windows on my calendar" off, which removes the events Spell still knows of, then on again. Delete any strays by hand.</li>
+      <li><strong>"Spell could not open your saved Windows".</strong> None are shown, and nothing has been deleted. Close Spell and open it again. If the message says the file was kept on this phone, set your Windows up again. We can't recover the file for you.</li>
+      <li><strong>"Spell could not save your Windows."</strong> A change you just made may be lost when Spell closes. Check that your iPhone has free storage, then make the change again.</li>
+      <li><strong>The stars look turned or mirrored.</strong> A phone's compass is only good to a few degrees and is thrown off by steel and magnets. With location off, Spell uses magnetic north.</li>
+    </ul>
+
+    <h2>Contact</h2>
+    <ul>
+      <li>Email <a href="mailto:studio@analog.design?subject=Spell">studio@analog.design</a> with "Spell" in the subject. Include your iPhone model and iOS version.</li>
+    </ul>
+  </section>
+
+  <!-- ================================================================ -->
+  <section id="privacy">
+    <h1>Privacy policy</h1>
+    <p class="eyebrow">Effective 14 December 2026. Replaces the version of 2 December 2026.</p>
+
+    <p>Spell is made by analog design studio LLC ("analog design", "we", "us"). This policy covers the Spell app for iPhone and this page.</p>
+    <p><strong>The short version:</strong> your Windows live only on your iPhone. We have no account system and no server, so we never receive your location, your Windows or your calendar. To get forecasts and find places, your iPhone sends locations to two Apple services, Apple Weather and Apple Maps. They are described below.</p>
+
+    <h2>What Spell stores on your iPhone</h2>
+    <ul>
+      <li><strong>Your Windows:</strong> the name, the activity, the place's name, coordinates and time zone, the conditions, the window length and the advance notice.</li>
+      <li><strong>Activities you added</strong> and your choices in Settings.</li>
+      <li><strong>Where your phone was last seen,</strong> if location is on: the coordinates, the time zone and the time.</li>
+      <li><strong>A record of notifications</strong> Spell has scheduled or sent, so it doesn't repeat them and can tell you when a window closes or moves.</li>
+      <li><strong>A record of calendar events</strong> Spell has written, if you turned that on, so it can move or remove them.</li>
+      <li><strong>When the forecast was last checked.</strong></li>
+      <li><strong>A record of each time you accepted the terms:</strong> the time, the terms version, Spell's version and build, and your iPhone's time zone, language setting and iOS version. It is kept only on your iPhone, and we never receive it.</li>
+      <li><strong>A copy of your Windows file, if Spell could not read it.</strong> Deleting Spell removes it, along with everything else Spell stores.</li>
+    </ul>
+
+    <h2>What we collect</h2>
+    <ul>
+      <li>Nothing. Spell has no accounts, no servers of ours, no analytics, no ads and no third-party code. We can't see anything in the app.</li>
+    </ul>
+
+    <h2>Location</h2>
+    <ul>
+      <li>Location is optional. Spell asks for it when Home first appears, after you accept the terms, to show the sky where you are. If you decline, everything else still works and the sky follows the clock.</li>
+      <li>When location is on, Spell reads your iPhone's location to within about 100 metres while the app is open.</li>
+      <li><strong>Always</strong> access is asked for when you save a Window that follows your phone, and it can be granted from Spell's Settings. With it, iOS wakes Spell when your phone has moved about 500 metres or more, and Spell records where the phone is and reads the forecast there. Without it, Spell reads your location only while it is open.</li>
+      <li>Your phone's last position is stored only on your iPhone.</li>
+      <li>You can change or turn off location at any time in the iPhone's Settings.</li>
+    </ul>
+
+    <h2>Apple Weather</h2>
+    <ul>
+      <li>For each place you watch, and for where your phone is when location is on, your iPhone sends that place's coordinates to Apple's weather service, along with ordinary network details such as your IP address. The coordinates aren't rounded, so that each forecast is for the exact spot.</li>
+      <li>This happens when Spell opens, about every ten minutes while it is open, when iOS lets Spell check in the background and, with Always access, when your phone has moved about 500 metres or more.</li>
+      <li>Apple handles these requests under its own privacy policy. The links in Spell, to this page, to Apple Weather's data sources and to the page for a weather alert, open in your browser only when you tap them. Like any website, the host receives standard request details, such as your IP address and browser type.</li>
+    </ul>
+
+    <h2>Places and maps</h2>
+    <ul>
+      <li>When you search for a place, what you type is sent to Apple Maps to find matches.</li>
+      <li>The map in the place picker is Apple Maps. To draw it, your iPhone asks Apple for the map of the area on screen.</li>
+      <li>When you drop a pin or type coordinates, they are sent to Apple Maps to look up a name and a time zone.</li>
+      <li>Apple handles all of this under its own privacy policy.</li>
+    </ul>
+
+    <h2>Motion</h2>
+    <ul>
+      <li>On a clear night Spell draws the stars where your phone is pointing. It reads your iPhone's motion and compass to do that. Those readings are used on your iPhone at that moment and aren't stored or sent anywhere.</li>
+    </ul>
+
+    <h2>Calendar</h2>
+    <ul>
+      <li>Calendar access is optional and is asked for only when you use a calendar feature.</li>
+      <li>With full access, Spell reads the events on your calendars for the next ten days to see when you are booked. It reads them on your iPhone and sends them nowhere.</li>
+      <li>If you turn on "Put Windows on my calendar", or use Add to Calendar, Spell writes events to your default calendar. Each event carries the Window's name, its times, the place's name and a note saying Spell wrote it.</li>
+      <li>Those events are stored and synced by whoever provides your calendar, such as iCloud, Google or your employer, under their privacy rules. Anyone you share that calendar with can see them.</li>
+    </ul>
+
+    <h2>Notifications</h2>
+    <ul>
+      <li>Spell's notifications are made on your iPhone. Nothing is sent to us or through our servers, because we have none.</li>
+      <li>A notification shows the Window's name and place, and it can appear on your Lock Screen. Change that in the iPhone's Settings.</li>
+    </ul>
+
+    <h2>Backups</h2>
+    <ul>
+      <li>Your Spell data is included in your iPhone's iCloud or computer backup, under your Apple Account and Apple's privacy policy. We can't see or reach it.</li>
+    </ul>
+
+    <h2>Deleting your data</h2>
+    <ul>
+      <li>Delete any Window in the app, or delete Spell to remove everything it stored. Data may stay in earlier backups until those backups are replaced.</li>
+      <li>Calendar events Spell wrote stay on your calendar after you delete Spell. To have Spell remove the ones that haven't started, turn off "Put Windows on my calendar" first.</li>
+    </ul>
+
+    <h2>Requests from others</h2>
+    <ul>
+      <li>We hold none of your data, so we have nothing to give anyone who asks us for it, including agencies and courts. Your iPhone and its backups are yours to protect.</li>
+    </ul>
+
+    <h2>Apple</h2>
+    <ul>
+      <li>If you've chosen to share data with developers, Apple may give us anonymous totals of downloads, sessions and crashes. We can't link these to you.</li>
+    </ul>
+
+    <h2>Email</h2>
+    <ul>
+      <li>If you email us, we use your email and what you send only to reply, and we delete it when it's no longer needed. Email to us is handled in the United States.</li>
+    </ul>
+
+    <h2>Children</h2>
+    <ul>
+      <li>Spell isn't directed at children under 13, and we don't knowingly collect information from anyone, including children.</li>
+    </ul>
+
+    <h2>Keeping it private</h2>
+    <ul>
+      <li>Your Windows can show where you go and when. Anyone who can unlock your iPhone can open Spell, because the app has no lock of its own. Use a passcode.</li>
+    </ul>
+
+    <h2>If you live outside the United States</h2>
+    <ul>
+      <li><strong>Who is responsible.</strong> analog design studio LLC, in Oregon, USA, is responsible for the only personal information we handle, which is any email you send us. Everything Spell stores stays on your iPhone, under your control.</li>
+      <li><strong>Why we handle it.</strong> We use your email only to answer you. It is held in the United States by our email provider.</li>
+      <li><strong>Apple's services.</strong> The weather, search and map requests Spell makes to Apple are handled by Apple under its own privacy policy, wherever you are.</li>
+      <li><strong>Your rights.</strong> Depending on where you live, you may have the right to ask for a copy of the personal information we hold about you, to have it corrected or deleted, and to complain to your local data protection authority. Email <a href="mailto:studio@analog.design?subject=Spell">studio@analog.design</a> and we will act on it.</li>
+      <li><strong>What we don't do.</strong> We don't sell personal information, share it for advertising, track you or make automated decisions about you.</li>
+      <li><strong>Age.</strong> If your law sets a minimum age for agreeing to how personal data is handled, a parent or guardian must agree for anyone younger.</li>
+    </ul>
+
+    <h2>Changes</h2>
+    <ul>
+      <li>If a change affects your privacy, we'll post it here with a new effective date before it ships.</li>
+    </ul>
+
+    <h2>Contact</h2>
+    <ul>
+      <li><a href="mailto:studio@analog.design?subject=Spell">studio@analog.design</a></li>
+    </ul>
+  </section>
+
+  <!-- ================================================================ -->
+  <section id="terms">
+    <h1>Terms of use</h1>
+    <p class="eyebrow">Effective 14 December 2026. Replaces the version of 2 December 2026. In Spell v1.12 this is terms version 1.</p>
+
+    <p>These terms are an agreement between you and analog design studio LLC, an Oregon limited liability company ("analog design", "we", "us"). By tapping Accept when Spell asks you to, or by downloading or using Spell, you agree to them. If you don't agree, don't tap Accept and don't use Spell.</p>
+
+    <h2>Three things to know before anything else:</h2>
+    <ul>
+      <li>Spell passes on a forecast. It gives no weather, safety, marine, navigation or other professional advice, and its alerts can be wrong, late or missing (sections 2 to 6).</li>
+      <li>What you do outdoors, and whether it is safe, is your decision and your risk (sections 7, 8, 21 and 22).</li>
+      <li><strong>Section 24 requires disputes to be settled by individual arbitration, not in court or in a class action.</strong></li>
+    </ul>
+
+    <p><strong>1. License.</strong> Apple's <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Licensed Application End User License Agreement</a> (the "EULA") applies, together with these terms. If the two conflict, the EULA governs to the extent of the conflict. We grant you a personal, non-transferable, non-exclusive, revocable license to use Spell on Apple devices you own or control, as the App Store's usage rules allow.</p>
+    <p><strong>2. What Spell is, and what it isn't.</strong> Spell is a planning convenience. It compares Apple Weather's forecast with limits you choose and tells you when the two line up. Spell is not, and must never be used as:</p>
+
+    <ul>
+      <li>a weather service, a forecaster or a source of official forecasts;</li>
+      <li>a warning or alert service for severe weather or any other hazard;</li>
+      <li>a safety tool, or a way to decide whether an activity is safe;</li>
+      <li>a marine, surf, tide, river, mountain, avalanche, fire, air-quality or aviation forecast;</li>
+      <li>a navigation aid, a compass or a star chart;</li>
+      <li>a calendar or scheduling service you can depend on;</li>
+      <li>a guide, instructor, coach or organizer for any activity.</li>
+    </ul>
+
+    <p>Nothing in Spell or on this site is meteorological, safety, medical or other professional advice.</p>
+    <p><strong>3. Forecasts can be wrong.</strong> Every window Spell finds comes from Apple Weather's forecast, which we don't make or control.</p>
+
+    <ul>
+      <li>Forecasts are estimates. They are often wrong, they change, sometimes within the hour, and they get less reliable the further ahead they look. Spell looks up to ten days ahead.</li>
+      <li>A forecast is for a point on a map. Conditions where you actually are can differ, especially on the coast, on water, in mountains and valleys, and in cities.</li>
+      <li>Spell works in whole hours. Weather that changes within an hour, such as a squall, a gust front or a lightning strike, doesn't show up.</li>
+      <li>Apple's data can be missing, late or unavailable. Where a figure is missing, Spell may use another in its place or skip that rule.</li>
+      <li>Spell converts units and rounds. Small differences from other weather apps are normal.</li>
+    </ul>
+
+    <p>We don't check, correct or stand behind any forecast.</p>
+
+    <h2>4. Windows.</h2>
+    <ul>
+      <li>A window means that, the last time Spell checked, the forecast for every hour in that stretch met the limits on that Window. It is not a statement that the weather will be like that, and it is never a statement that conditions are safe or suitable.</li>
+      <li>The limits are yours. Spell ignores everything left on Auto, so a Window says nothing about conditions you didn't set. A dry, calm window can still be dangerously hot, cold, stormy or dark.</li>
+      <li>The limits an activity fills in are generic starting points we chose for convenience. They aren't safety thresholds, they aren't expert advice, and they aren't fitted to you, your skill, your equipment or your location.</li>
+      <li>"None in sight", "Closest" and "Mostly held back by" are rough summaries.</li>
+      <li>A window can shrink, move or vanish at any time.</li>
+    </ul>
+
+    <p><strong>5. Alerts can be late, wrong or missing.</strong> Spell's notifications are scheduled on your iPhone from the last forecast it read.</p>
+
+    <ul>
+      <li>iOS decides when Spell may check the forecast in the background. That can be every few hours or far less often. It stops when Spell is swiped away, in Low Power Mode, with Background App Refresh off, with no connection, or when the phone is off.</li>
+      <li>So an alert can arrive for a window that no longer holds, a window can open with no alert, and a "closed" or "moved" notice can come late or not at all. Not getting a notice doesn't mean a window still holds.</li>
+      <li>iOS, Focus, your notification settings and the limit on waiting notifications can delay or drop alerts.</li>
+      <li>Spell may stop checking without telling you. The "Forecasts are a day old" reminder is a courtesy and may not arrive either.</li>
+    </ul>
+
+    <p>Always check the current forecast yourself before you act on an alert.</p>
+    <p><strong>6. Severe weather and official warnings.</strong> Spell is not a warning system, and its warning marks are not a safety check.</p>
+
+    <ul>
+      <li>Spell shows a weather alert when Apple Weather reports one for a place, names the agency that issued it, and can notify you. Alerts aren't available everywhere. Spell can miss an alert, show it late or show it for the wrong area, and it doesn't know which hours an alert covers.</li>
+      <li>Spell marks hours whose forecast includes certain dangerous weather: thunderstorms, hail, freezing rain, heavy or blowing snow, smoke, blowing dust, very strong wind, and extreme heat or cold. The marks cover only those dangers, and only what the forecast data reports.</li>
+      <li>Two rules start on for every Window. One leaves out hours with that dangerous weather. The other leaves out the next 24 hours while a severe alert is in force. You can switch either off. If you do, Spell can report a window in those hours with a warning mark, and that choice and its risk are yours.</li>
+      <li>A window with no mark is not a safe window. Flash floods, tornadoes, high surf, rip currents, avalanches, wildfire, ice and many other dangers are not screened for.</li>
+    </ul>
+
+    <p>Get warnings from your national weather service and local authorities, and obey them.</p>
+    <p><strong>7. Your activities: you assume the risk.</strong> Spell lets you name activities such as golf, running, hiking, cycling, surfing, paddling, fishing and stargazing. Outdoor activities are dangerous. They can cause serious injury, illness, permanent disability and death, to you and to others, and loss of or damage to property. The risks include, among others:</p>
+
+    <ul>
+      <li>lightning, wind, storms, flood, heat, cold, sun, ice, snow, fog and darkness;</li>
+      <li>drowning, cold water, tides, currents, surf, swell and boats;</li>
+      <li>falls, getting lost or stranded, and being far from help;</li>
+      <li>traffic, vehicles and other people;</li>
+      <li>wild and domestic animals, insects and plants;</li>
+      <li>your own health, fitness, skill, equipment and judgment.</li>
+    </ul>
+
+    <p>YOU CHOOSE WHETHER, WHEN AND WHERE TO GO. YOU KNOWINGLY AND VOLUNTARILY ASSUME ALL RISKS OF YOUR ACTIVITIES, WHETHER OR NOT THEY ARE LISTED HERE, AND WHETHER OR NOT SPELL TOLD YOU A WINDOW WAS OPEN. You are responsible for your own training and equipment, for checking conditions where you are, for turning back when they change, and for everyone you bring with you.</p>
+    <p><strong>8. Water, tides and swell.</strong> Spell has no tide, swell, wave, current, river-level or water-temperature data. A window for surfing, paddling, fishing, boating or swimming is based on the weather alone and says nothing about the water. The "Tides and swell" row marked "Coming" is not a promise that it will be added. Use marine forecasts, tide tables and local knowledge.</p>
+
+    <h2>9. Places, and Windows that follow your phone.</h2>
+    <ul>
+      <li>Place names, coordinates and time zones come from Apple Maps or from what you type. They can be wrong. Spell watches the point it was given, even if that isn't the place you meant.</li>
+      <li>A Window set to your current location uses your iPhone's reported position, which is approximate and can be out of date. While Spell is closed it updates only with Always location access, and only when iOS chooses to wake it. Such a Window can be reporting on a place you have left.</li>
+      <li>Times are shown in the place's time zone as Apple reports it. Check the time zone when a place is far from you.</li>
+    </ul>
+
+    <h2>10. Calendar.</h2>
+    <ul>
+      <li>If you turn it on, Spell adds, moves and removes events on your calendar by itself. It can make mistakes: an event can be missing, late, doubled, left behind or at the wrong time. Before it moves or removes an event, Spell checks that the event's notes still carry its own marker line. That check can fail, and an event you edited that still carries the line is treated as Spell's.</li>
+      <li>With "Leave that time out", Spell reads your calendar to avoid booked time. It can misread it, and it ignores all-day events and events marked free. With "Book over it", windows can overlap your commitments.</li>
+      <li>A window on your calendar is a forecast, not an appointment or a booking, and it can be moved or removed without notice.</li>
+      <li>Events Spell writes are synced and shown by your calendar provider and can be seen by anyone you share that calendar with.</li>
+    </ul>
+
+    <p>You are responsible for your own schedule. We aren't liable for missed, doubled or conflicting appointments, or for anything other people see or do because of an event Spell wrote.</p>
+    <p><strong>11. The sky, the moon and the stars.</strong> The background, the moon and the star sky are there for atmosphere.</p>
+
+    <ul>
+      <li>The background can be several minutes behind the weather, and it follows the clock when location is off. Don't judge conditions from it.</li>
+      <li>The moon is drawn in tonight's phase but not in its true position.</li>
+      <li>In the star sky, only the brightest stars are real. The faint stars are decoration, planets aren't drawn, and the direction depends on your phone's compass, which can be off by many degrees.</li>
+    </ul>
+
+    <p>Never use Spell to navigate, to find direction, or for astronomy that needs to be right.</p>
+    <p><strong>12. Use your phone safely.</strong> Don't use Spell while driving, cycling, operating a boat or machinery, or at any time your attention is needed elsewhere. Don't count on your phone working outdoors: batteries die, phones break and get wet, and Spell needs a connection to read the forecast. In an emergency, call your local emergency number.</p>
+
+    <h2>13. Your data is your responsibility.</h2>
+    <ul>
+      <li>Your Windows are stored only on your device. There is no account, no sync and no export. We have no copy and can't restore anything.</li>
+      <li>A deleted Window can't be brought back. Spell asks before it deletes one. If Spell can't open or save its file of Windows, it tells you on Home and keeps the file it couldn't read. We can't open or recover that file for you.</li>
+      <li>Data can also be lost by deleting the app, by losing, breaking or replacing your phone, by a failed update or restore, or by a fault in Spell or iOS.</li>
+      <li>You are responsible for keeping your iPhone backed up and locked. We aren't liable for any loss, corruption or exposure of data, however it happens.</li>
+    </ul>
+
+    <p><strong>14. Location and privacy choices.</strong> Location, motion and calendar access are optional and yours to grant. Your saved places, a Window that follows your phone, your notifications and your calendar events can show where you go and when to anyone who sees your phone, its Lock Screen, its backups or a shared calendar. Whether to turn these on is your choice and your responsibility.</p>
+    <p><strong>15. Acceptable use.</strong> Spell is for your own personal use. You agree to use it only for lawful purposes. Don't use it to watch, track or gather information about another person, or to plan trespass or any unlawful activity. Don't use it to make decisions for other people in a professional setting, such as guiding, instruction, events, construction, farming, shipping or aviation.</p>
+    <p><strong>16. Who can use Spell.</strong> You must be at least 18, or the age of majority where you live, to agree to these terms. If you are younger, you may use Spell only if a parent or legal guardian has read and agreed to these terms for you, and supervises your use of Spell and the activities you plan with it. That adult accepts these terms, including sections 7 and 20 to 24, for you and for themselves.</p>
+    <p><strong>17. Apple's services and other companies.</strong> Spell relies on software and services from Apple, including Apple Weather, Apple Maps, location services, motion sensors, notifications, calendar access and background refresh, and on whoever provides your calendar. They are provided under their own terms and privacy policies. We don't make or control them.</p>
+
+    <ul>
+      <li>Weather data comes from Apple Weather. Apple Weather and Weather are trademarks of Apple Inc.</li>
+      <li>Apple's weather data, alerts and maps differ from country to country, and some aren't available everywhere.</li>
+      <li>These services can change, be wrong, be unavailable or stop, and we aren't responsible for them. If Apple limits or ends a service Spell depends on, Spell may stop working.</li>
+    </ul>
+
+    <p><strong>18. Our property.</strong> Spell and its design, code, name, logo, icon and background pictures belong to analog design or its licensors and are protected by law. You may not copy, extract, modify, distribute, sell, rent, reverse engineer, decompile or make derivative works of Spell or any part of it, except where the law expressly allows despite this restriction. We claim no ownership of the names you give your Windows, activities and places.</p>
+    <p><strong>19. Price.</strong> The price of Spell, if any, is the one shown on its App Store page when you get it. Apple handles all payments and refunds.</p>
+    <p><strong>20. Disclaimer of warranties.</strong> TO THE FULLEST EXTENT PERMITTED BY LAW, SPELL AND THIS SITE ARE PROVIDED "AS IS" AND "AS AVAILABLE", WITH ALL FAULTS AND WITHOUT WARRANTY OF ANY KIND. WE DISCLAIM ALL WARRANTIES, EXPRESS, IMPLIED OR STATUTORY, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY, QUIET ENJOYMENT AND NON-INFRINGEMENT. WE DON'T WARRANT THAT ANY FORECAST, WINDOW, ALERT, NOTICE, TIME, TIME ZONE, PLACE, COORDINATE, CALENDAR EVENT, SKY, MOON OR STAR DISPLAY IS ACCURATE, COMPLETE, CURRENT, TIMELY OR SAFE TO RELY ON. WE DON'T WARRANT THAT ANY ALERT WILL BE SENT OR WILL ARRIVE, THAT SPELL WILL CHECK THE FORECAST AT ANY PARTICULAR TIME, OR THAT IT WILL TELL YOU WHEN A WINDOW CLOSES OR MOVES. WE DON'T WARRANT THAT SPELL WILL BE UNINTERRUPTED, ERROR-FREE, SECURE OR COMPATIBLE WITH YOUR DEVICE, THAT YOUR DATA WILL BE PRESERVED OR KEPT PRIVATE, OR THAT DEFECTS WILL BE FIXED. NO ADVICE OR INFORMATION FROM US, IN THE APP, ON THIS SITE OR BY EMAIL, CREATES A WARRANTY.</p>
+    <p><strong>21. Limitation of liability.</strong> TO THE FULLEST EXTENT PERMITTED BY LAW, ANALOG DESIGN AND ITS OWNERS, MEMBERS, EMPLOYEES, CONTRACTORS AND AGENTS WILL NOT BE LIABLE FOR ANY OF THE FOLLOWING, ARISING FROM OR RELATED TO SPELL, THIS SITE OR THESE TERMS, HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, INCLUDING NEGLIGENCE, EVEN IF WE WERE TOLD THEY WERE POSSIBLE:</p>
+
+    <ul>
+      <li>PERSONAL INJURY, ILLNESS, DISABILITY OR DEATH;</li>
+      <li>DAMAGE TO OR LOSS OF PROPERTY, INCLUDING VEHICLES, BOATS AND EQUIPMENT;</li>
+      <li>ANY LOSS FROM RELYING ON A FORECAST, A WINDOW OR AN ALERT, OR FROM AN ALERT THAT WAS WRONG, LATE OR NEVER ARRIVED;</li>
+      <li>THE COST OF TRIPS, TRAVEL, BOOKINGS, FEES, HIRE, MATERIALS, LABOR OR TIME, AND CANCELLED, MISSED OR SPOILED PLANS, EVENTS AND WORK;</li>
+      <li>MISSED, DOUBLED OR CONFLICTING APPOINTMENTS, AND ANY CHANGE SPELL MADE TO YOUR CALENDAR;</li>
+      <li>LOSS, CORRUPTION OR EXPOSURE OF DATA, INCLUDING YOUR LOCATIONS;</li>
+      <li>LOST PROFITS, REVENUE, GOODWILL OR OPPORTUNITY;</li>
+      <li>ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY OR PUNITIVE DAMAGES.</li>
+    </ul>
+
+    <p>OUR TOTAL LIABILITY FOR ALL CLAIMS WILL NOT EXCEED THE GREATER OF THE AMOUNT YOU PAID FOR SPELL IN THE 12 MONTHS BEFORE THE CLAIM, OR US$10. THESE LIMITS APPLY EVEN IF A REMEDY FAILS OF ITS ESSENTIAL PURPOSE. Some places don't allow certain exclusions or limits, so some of these may not apply to you. Where that is the case, our liability is limited to the smallest amount the law allows.</p>
+    <p><strong>22. Release.</strong> TO THE FULLEST EXTENT PERMITTED BY LAW, YOU RELEASE AND FOREVER DISCHARGE ANALOG DESIGN AND ITS OWNERS, MEMBERS, EMPLOYEES, CONTRACTORS AND AGENTS FROM EVERY CLAIM, DEMAND AND CAUSE OF ACTION, KNOWN OR UNKNOWN, ARISING FROM OR RELATED TO YOUR OUTDOOR AND OTHER ACTIVITIES, WHERE AND WHEN YOU GO, WHAT YOU DO OR DON'T DO BECAUSE OF A FORECAST, A WINDOW OR AN ALERT, AND WHAT SPELL DOES TO YOUR CALENDAR, INCLUDING CLAIMS BASED ON OUR NEGLIGENCE. This release also binds your family, heirs, estate and anyone claiming through you. You waive California Civil Code section 1542 and any similar law that limits a general release of unknown claims. This release doesn't cover claims that the law doesn't allow you to release.</p>
+    <p><strong>23. Indemnity.</strong> To the extent the law allows, you agree to defend, indemnify and hold harmless analog design and its owners, members, employees, contractors and agents from any claim, loss, liability, damage, fine, cost or expense, including reasonable legal fees, arising from:</p>
+
+    <ul>
+      <li>your use or misuse of Spell;</li>
+      <li>your activities and trips;</li>
+      <li>any claim by a person who came with you, or who relied on a window or an alert you passed on;</li>
+      <li>any breach of law by you;</li>
+      <li>your breach of these terms.</li>
+    </ul>
+
+    <p><strong>24. Disputes and arbitration.</strong> Before filing any claim, email <a href="mailto:studio@analog.design?subject=Spell">studio@analog.design</a> describing it, and give us 60 days to try to resolve it. If we can't, you and we agree that any dispute arising from or related to Spell, this site or these terms will be resolved by <strong>binding individual arbitration</strong> administered by the American Arbitration Association under its Consumer Arbitration Rules, except that either side may bring an individual claim in small claims court. <strong>YOU AND WE WAIVE ANY RIGHT TO A JURY TRIAL AND TO TAKE PART IN A CLASS, COLLECTIVE OR REPRESENTATIVE ACTION.</strong> The arbitrator may award relief only to you individually. You may opt out of this section by emailing us within 30 days of first using Spell, with your name and a statement that you opt out. If this section doesn't apply, claims go only to the state or federal courts in Oregon, and you and we consent to their jurisdiction.</p>
+    <p><strong>25. Time limit.</strong> Any claim must be brought within one year after it arises, or it is permanently barred, to the extent the law allows.</p>
+    <p><strong>26. Governing law.</strong> These terms are governed by the laws of the State of Oregon, USA, and the Federal Arbitration Act, without regard to conflict-of-law rules. The UN Convention on Contracts for the International Sale of Goods doesn't apply.</p>
+    <p><strong>27. Apple.</strong> These terms are between you and analog design, not Apple. Apple has no obligation to provide maintenance or support for Spell. If Spell fails to meet any applicable warranty, you may notify Apple for a refund of the purchase price, if any, and Apple has no other warranty obligation. We, not Apple, are responsible for any product claims, consumer protection claims or intellectual property claims about Spell, to the extent these terms don't disclaim them. Apple and its subsidiaries are third-party beneficiaries of these terms and may enforce them against you. You confirm that you aren't in a country under a US government embargo and aren't on any US government list of prohibited or restricted parties.</p>
+    <p><strong>28. Use outside the United States.</strong> Spell is operated from Oregon, USA. Weather data, official warnings and the rules for outdoor activities differ from country to country. We make no claim that Spell is appropriate or lawful to use in any particular place. You are responsible for the laws where you are.</p>
+    <p><strong>29. Changes and ending.</strong> We may update these terms. We'll post the new version here with a new effective date. Spell may ask you to accept the new version before you can continue. If you tap Accept, or keep using Spell after that, you accept the update. Spell keeps a record of each acceptance on your device only. We may change, stop offering or stop supporting Spell at any time. Your license ends automatically if you break these terms. Every section that by its nature should survive does, including sections 2 to 15 and 17 to 30.</p>
+    <p><strong>30. General.</strong> If any part of these terms is unenforceable, it will be enforced as far as possible, and the rest stays in effect. Not enforcing a term isn't a waiver. You may not transfer these terms. We may transfer them to a successor. "Including" means "including without limitation", and the lists and examples in these terms aren't complete. Headings are for convenience. In these terms, "window" means any stretch of time Spell reports, whatever the app or the App Store listing calls it. These terms are written in English, and if they are ever translated, the English version governs. If these terms conflict with anything in the app or elsewhere on this page, these terms govern. These terms and the EULA are the whole agreement about Spell.</p>
+    <p><strong>International users: your local rights.</strong> This section applies if you live outside the United States. It is part of these terms, and where it conflicts with another section, this section wins.</p>
+
+    <ul>
+      <li><strong>Your local rights stay.</strong> Nothing in these terms takes away a right that the law of the country where you live gives you as a consumer and doesn't allow a contract to remove. If part of these terms isn't allowed where you live, that part doesn't apply to you, and the rest still does.</li>
+      <li><strong>Limits on our liability.</strong> We don't exclude or limit our liability where your law doesn't allow it. Depending on where you live, that can include liability for death or personal injury caused by negligence, for fraud, and for intentional or grossly negligent acts. Every other exclusion and limit in these terms, including the assumption of risk and the release, applies as far as your law allows.</li>
+      <li><strong>Guarantees that can't be excluded.</strong> Some countries, including those of the European Union, the United Kingdom and Australia, give consumers guarantees about digital products that can't be excluded. The "as is" wording in these terms doesn't remove them. Where your law lets us limit what we owe under such a guarantee, we limit it to supplying Spell again or refunding what you paid for it.</li>
+      <li><strong>Disputes.</strong> If your law doesn't allow the arbitration agreement, the class-action waiver, the one-year time limit or the choice of Oregon courts to bind you, they don't bind you, and you may bring a claim in the courts of the country where you live. Oregon law governs these terms, and you also keep the protection of the mandatory law of the country where you live.</li>
+      <li><strong>Purchases and refunds.</strong> Apple provides Spell to you through the App Store and handles any payment. Any right your law gives you to cancel a purchase or get a refund is exercised through Apple.</li>
+      <li><strong>Language.</strong> These terms and Spell's screens are in English. If we ever provide a translation, the English version governs as far as your law allows.</li>
+      <li><strong>Local law.</strong> Section 28 applies wherever you are. Weather services, official warnings and the rules for outdoor activities differ in every country, and Spell knows none of them.</li>
+      <li><strong>Availability.</strong> We choose which countries Spell is offered in and may withdraw it from any country at any time.</li>
+    </ul>
+
+    <p><strong>Contact:</strong> <a href="mailto:studio@analog.design?subject=Spell">studio@analog.design</a></p>
+  </section>
+</main>
+<footer>
+  <a class="wordmark" href="/" aria-label="analog design studio, home"><img src="/logo.svg" alt="analog design studio"></a>
+</footer>
+</body>
+</html>
